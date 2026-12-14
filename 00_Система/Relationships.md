@@ -124,3 +124,19 @@ graph TD
 
 ---
 *Документ обновляется ИИ при каждом значимом изменении архитектуры или добавлении новых узлов.*
+
+## Связанные материалы
+
+- [Системное оглавление](%D0%9E%D0%B3%D0%BB%D0%B0%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5.md)
+- [Физическая иерархия каталогов (отдельный граф)](../%D0%9D%D0%B0%D0%B2%D0%B8%D0%B3%D0%B0%D1%86%D0%B8%D1%8F_%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3%D0%BE%D0%B2/AGrav%20%E2%80%94%20%D0%BA%D0%B0%D1%82%D0%B0%D0%BB%D0%BE%D0%B3.md)
+- [Маршрутизатор навыков](%D0%A1%D0%BA%D0%B8%D0%BB%D0%BB%D1%8B_%D0%98%D0%98.md)
+- [Стандарты кода](%D0%9A%D0%BE%D0%B4_%D0%A1%D1%82%D0%B0%D0%BD%D0%B4%D0%B0%D1%80%D1%82%D1%8B.md)
+- [Рабочее место LLM](%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/%D0%A0%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B5_%D0%BC%D0%B5%D1%81%D1%82%D0%BE_LLM.md)
+- [MemoryDB — архитектура](../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/MemoryDB/docs/architecture.md)
+- [Индексатор заметок](%D0%98%D0%BD%D1%81%D1%82%D1%80%D1%83%D0%BC%D0%B5%D0%BD%D1%82%D1%8B/%D0%98%D0%BD%D0%B4%D0%B5%D0%BA%D1%81%D0%B0%D1%82%D0%BE%D1%80_%D0%91%D0%97.md)
+- [Проект настройки рабочего места](../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/%D0%9D%D0%B0%D1%81%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0_%D1%80%D0%B0%D0%B1%D0%BE%D1%87%D0%B5%D0%B3%D0%BE_%D0%BC%D0%B5%D1%81%D1%82%D0%B0_LLM_%D0%B0%D0%B3%D0%B5%D0%BD%D1%82%D0%BE%D0%B2/README.md)
+- [SQLSensorsDB](../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/SQLSensorsDB/Summary.md)
+- [OpenGLChartLazarus](../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/%D0%A0%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0_Delphi/OpenGLChartLazarus/Summary.md)
+- [RecorderLnx](../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/%D0%A0%D0%B0%D0%B7%D1%80%D0%B0%D0%B1%D0%BE%D1%82%D0%BA%D0%B0_Delphi/Lazarus/RecorderLnx/Summary.md)
+- [OneCut](../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/%D0%98%D0%B3%D1%80%D1%8B/OneCut/Summary.md)
+- [RLM](../10_%D0%A0%D0%B0%D0%B1%D0%BE%D1%82%D0%B0/%D0%9F%D1%80%D0%BE%D0%B3%D1%80%D0%B0%D0%BC%D0%BC%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5/%D0%9C%D0%B5%D1%82%D0%BE%D0%B4%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D0%B8/Recursive_Language_Models.md)
