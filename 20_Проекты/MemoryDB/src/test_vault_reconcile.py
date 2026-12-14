@@ -97,6 +97,18 @@ class VaultTests(unittest.TestCase):
         self.assertGreater(self.indexer.sync()["errors"], 0)
         self.assertEqual(p.read_bytes(), old)
 
+    def test_explicit_historical_note_removed_from_derived_index_only(self):
+        p = self.make()
+        self.indexer.sync()
+        mid = next(iter(self.db.state))
+        before = p.read_text(encoding="utf-8").replace("---\n", "---\nagrav_index: false\n", 1)
+        p.write_text(before, encoding="utf-8")
+        self.assertEqual(self.indexer.sync(dry_run=True)["deleted"], 1)
+        self.assertIn(mid, self.db.state)
+        self.assertEqual(self.indexer.sync()["deleted"], 1)
+        self.assertNotIn(mid, self.db.state)
+        self.assertEqual(p.read_text(encoding="utf-8"), before)
+
     def test_invalid_root_refused(self):
         self.indexer.root_path = self.root / "missing"
         with self.assertRaises(ValueError):

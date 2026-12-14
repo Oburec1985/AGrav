@@ -200,6 +200,9 @@ class VaultIndexer:
         for file in found:
             try:
                 meta, body, original = self.parse_markdown_file(file)
+                if meta.get("agrav_index") is False:
+                    counts["skipped"] += 1
+                    continue
                 mid = meta.get("memory_id")
                 if mid:
                     mid = str(uuid.UUID(str(mid)))
