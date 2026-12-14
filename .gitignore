@@ -45,3 +45,6 @@ __pycache__/
 
 # Локальный отчёт ревизии заметок (может содержать приватные пути)
 /scratch/agrav-vault-audit.json
+
+# Recovery codes must never be tracked or indexed
+**/github-recovery-codes.*

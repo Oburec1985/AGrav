@@ -109,6 +109,17 @@ class VaultTests(unittest.TestCase):
         self.assertNotIn(mid, self.db.state)
         self.assertEqual(p.read_text(encoding="utf-8"), before)
 
+    def test_recovery_code_file_is_not_read_or_indexed(self):
+        self.make()
+        private = self.notes / "github-recovery-codes.md"
+        private.write_text("# Synthetic private placeholder", encoding="utf-8")
+        original = private.read_bytes()
+        with patch.object(self.indexer, "parse_markdown_file", wraps=self.indexer.parse_markdown_file) as read:
+            self.assertEqual(self.indexer.sync()["created"], 1)
+            self.assertNotIn(private, [call.args[0] for call in read.call_args_list])
+        self.assertEqual(private.read_bytes(), original)
+        self.assertFalse(any("recovery-codes" in path for _, path in self.db.writes))
+
     def test_invalid_root_refused(self):
         self.indexer.root_path = self.root / "missing"
         with self.assertRaises(ValueError):

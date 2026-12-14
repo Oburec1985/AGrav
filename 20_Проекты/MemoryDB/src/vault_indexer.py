@@ -53,6 +53,8 @@ EXCLUDE_DIRS = {
     "distribution", "handoff", "01_Персональные_Данные", "Навигация_каталогов"
 }
 
+EXCLUDE_FILE_STEMS = {'github-recovery-codes'}  # Never read or embed local recovery codes.
+
 class VaultIndexer:
     def __init__(self, db: MemoryDatabase):
         self.db = db
@@ -193,7 +195,9 @@ class VaultIndexer:
                 dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".") and not (Path(root) / d).is_symlink())
                 for name in sorted(files):
                     file = Path(root) / name
-                    if name.lower().endswith(".md") and not name.startswith(".") and not file.is_symlink():
+                    if (name.lower().endswith(".md") and not name.startswith(".")
+                        and file.stem.casefold() not in EXCLUDE_FILE_STEMS
+                        and not file.is_symlink()):
                         found.append(file)
         # Read all note identities before any mutations, so copied YAML cannot overwrite another note.
         prepared, owners, active = [], {}, set()

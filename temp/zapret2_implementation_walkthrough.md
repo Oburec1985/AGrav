@@ -77,7 +77,7 @@ config strategy 'youtube'
 ---
 
 ## 4. Deployment Log and Service Status
-The deployment script [deploy_zapret2_circular.py](file:///c:/Oburec/Antigravity/Projects/routerich/scratch/deploy_zapret2_circular.py) handled:
+The deployment script `deploy_zapret2_circular.py` (historical local script; not tracked here) handled:
 1. **Old Service Shutdown**: Stopped and disabled the obsolete static `zapret` daemon.
 2. **Package Upload**: Transferred the `.ipk` archives via SSH stdin stream (working around default Dropbear SFTP limitations).
 3. **Installation Fail-safe**: When standard `opkg` flagged architecture mismatch warnings due to kernel strictness, the script automatically fell back to direct filesystem extraction to ensure binaries and LUA dependencies were fully deployed.
