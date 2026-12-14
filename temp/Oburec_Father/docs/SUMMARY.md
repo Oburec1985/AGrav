@@ -27,3 +27,7 @@ Successfully reconfigured the router (192.168.3.1) for DPI bypass using **Zapret
 4. Copy `10-zapret.nft` to `/etc/nftables.d/10-zapret.nft`.
 5. Restart service: `/etc/init.d/zapret restart`.
 6. Reload firewall: `fw4 reload`.
+
+## Историческая инструкция развёртывания
+
+- [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)

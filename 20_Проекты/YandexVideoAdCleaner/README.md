@@ -48,3 +48,7 @@ last_indexed: '2026-10-13T13:03:12.664357'
 - [notes_2026-08-09.md](cach/notes_2026-08-09.md)
 - [plan.md](cach/plan.md)
 - [TZ.md](docs/TZ.md)
+
+## Отдельная версия Android/Kiwi
+
+- [README.md](../../yvac-extension/android/README.md)
