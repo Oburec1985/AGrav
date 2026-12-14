@@ -179,11 +179,11 @@ def sync_vault_notes(dry_run: bool = False) -> str:
         indexer = VaultIndexer(db)
         res = indexer.sync(dry_run=dry_run)
         status = "[Dry Run] " if dry_run else ""
-        return (f"Синхронизация {status}завершена успешно. "
+        return (f"Синхронизация {status}" + ("частично завершена. " if res["errors"] or res["cleanup_skipped"] else "завершена. ") +
                 f"Создано новых индексов: {res['created']}, "
                 f"Обновлено: {res['updated']}, "
                 f"Пропущено: {res['skipped']}, "
-                f"Удалено устаревших: {res['deleted']}")
+                f"Удалено устаревших: {res['deleted']}, ошибки: {res['errors']}, очистка пропущена: {res['cleanup_skipped']}")
     except Exception as e:
         logger.error(f"Error syncing vault notes: {e}")
         return f"Ошибка при синхронизации: {str(e)}"

@@ -18,7 +18,7 @@ META = {'memory_id', 'hash', 'last_indexed'}
 MAINT = '00_Система/Инструменты/Сборка_Мусора.md'
 FM = re.compile(r'^---\s*\n(.*?)\n---[ \t]*(?:\n|$)', re.S)
 WIKI = re.compile(r'!?\[\[([^\]\n]+)\]\]')
-MD = re.compile(r'!?\[(?:\\.|[^\]\n])*\]\(\s*([^\n)]+)\)')
+MD = re.compile(r'!?\[(?:\\.|[^\]\\\[\n])*\]\([ \t]*([^\n)]+)\)')
 
 
 def sortkey(s):
@@ -147,8 +147,19 @@ def normalized(text):
 
 def visible_text(text):
     text = FM.sub('', text, count=1)
-    text = re.sub(r'<!--.*?-->', '', text, flags=re.S)
-    text = re.sub(r'(?ms)^\s*(`{3,}|~{3,})[^\n]*\n.*?^\s*\1[^\n]*(?:\n|$)', '', text)
+    # Line-wise fence recognition avoids backtracking over an entire technical book.
+    lines, fence = [], None
+    for line in text.splitlines(keepends=True):
+        m = re.match(r'^[ \t]{0,3}([`~]{3,})', line)
+        if fence:
+            if m and m[1][0] == fence[0] and len(m[1]) >= len(fence) and not line[m.end():].strip():
+                fence = None
+            continue
+        if m and len(set(m[1])) == 1:
+            fence = m[1]
+            continue
+        lines.append(line)
+    text = re.sub(r'<!--.*?-->', '', ''.join(lines), flags=re.S)
     return re.sub(r'`[^`\n]+`', '', text)
 
 
@@ -179,7 +190,9 @@ def audit(root, paths, expected):
     mentions = []
     # Only unique explicit filenames, never a guess based on word similarity.
     unique = {n: ps[0] for n, ps in names.items() if len(set(ps)) == 1 and len(n) >= 12 and n.lower().endswith(tuple(DOC_EXT)) and not ps[0].startswith(NAV + '/')}
+    # Search explicit names only in notes which contain a document-extension token.
     mention_rx = re.compile(r'(?<![\w.-])(?:' + '|'.join(re.escape(n) for n in sorted(unique, key=len, reverse=True)) + r')(?!(?:[\w-]|\.\w))') if unique else None
+    extension_rx = re.compile(r'\.(?:md|pdf|docx|xlsx|pptx|canvas|txt|html)\b', re.I)
     adj, natural = collections.defaultdict(set), collections.defaultdict(set)
     text_count = 0
     def resolve(src, kind, raw):
@@ -232,6 +245,8 @@ def audit(root, paths, expected):
                     natural[p].add(target); natural[target].add(p)
         if mention_rx and not p.startswith(NAV + '/') and '/GlobalTest/' not in p and not re.search(r'/(distribution|handoff)/', p):
             clean = MD.sub('', WIKI.sub('', visible_text(content)))
+            if not extension_rx.search(clean):
+                continue
             for name in set(mention_rx.findall(clean)):
                 target = unique[name]
                 if target != p and target not in adj[p]:

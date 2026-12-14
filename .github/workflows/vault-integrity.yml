@@ -11,6 +11,8 @@ on:
       - '**.txt'
       - '**.html'
       - '**/kb_maintenance.py'
+      - '**/MemoryDB/src/**'
+      - '**/test_install_journal_rules.py'
       - '.github/workflows/vault-integrity.yml'
   workflow_dispatch:
 permissions:
@@ -18,7 +20,7 @@ permissions:
 jobs:
   audit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -27,4 +29,4 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
-          python '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
+          python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
