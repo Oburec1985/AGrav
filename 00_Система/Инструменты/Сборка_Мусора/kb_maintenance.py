@@ -261,6 +261,16 @@ def audit(root, paths, expected):
             queue.extend(adj[p] - seen)
     dup = [ps for ps in groups.values() if len(ps) > 1]
     summary = {'read_markdown': text_count, 'read_errors': len(read_errors), 'docs': len(covered), 'expected_indexes': len(expected), 'unreachable_docs': len(covered - seen), 'isolated_notes': sum(not adj[p] for p in note_paths), 'notes_without_natural_links': sum(not natural[p] for p in note_paths if not p.startswith(NAV + '/')), 'duplicate_groups': len(dup), 'explicit_filename_mentions': len(mentions), 'possible_stubs': len(stubs), 'link_warnings': dict(collections.Counter(p['reason'] for p in problems))}
+    # Only the two documented broken references in immutable October snapshots are exceptions.
+    snapshot_root = '20_Проекты/Настройка_рабочего_места_LLM_агентов/'
+    known_historical = {
+        (snapshot_root + part + '/llm-workplace-kit/skills/error-investigation/SKILL.md',
+         '../../Скиллы_ИИ.md')
+        for part in ('distribution', 'handoff')
+    }
+    historical = [p for p in problems if (p['source'], p['target']) in known_historical and p['reason'] == 'missing']
+    summary['known_historical_link_warnings'] = len(historical)
+    summary['active_or_unreviewed_link_warnings'] = len(problems) - len(historical)
     return {'summary': summary, 'unreachable': sorted(covered - seen), 'isolated': [p for p in note_paths if not adj[p]], 'duplicate_groups': dup, 'notes_without_natural_links': [p for p in note_paths if not p.startswith(NAV + '/') and not natural[p]], 'explicit_filename_mentions': sorted(mentions, key=lambda x: (x['source'], x['target'])), 'possible_stubs': stubs, 'link_warnings': problems, 'read_errors': read_errors, 'hidden_markdown': sorted(p for p in paths if p.lower().endswith('.md') and not is_visible(p))}
 
 
@@ -269,6 +279,7 @@ def main():
     ap.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[3])
     ap.add_argument('--sync-navigation', action='store_true', help='Write only generated folder indexes; never edit original notes')
     ap.add_argument('--check-navigation', action='store_true', help='Fail if generated indexes are outdated or disconnected')
+    ap.add_argument('--check-semantic-links', action='store_true', help='Fail on notes without topical links or unreviewed link warnings')
     ap.add_argument('--report', type=Path, help='JSON report path; default scratch/agrav-vault-audit.json')
     ap.add_argument('--print-duplicate-candidates', action='store_true', help='Print duplicate paths outside known snapshots/imports')
     args = ap.parse_args()
@@ -290,6 +301,8 @@ def main():
             if not any('/GlobalTest/' in p or re.search(r'/(distribution|handoff)/', p) for p in ps):
                 print('DUP:', json.dumps(ps, ensure_ascii=False))
     if args.check_navigation and (any(changes.values()) or result['summary']['unreachable_docs'] or result['summary']['read_errors'] or result['summary']['isolated_notes'] or result['hidden_markdown']):
+        return 1
+    if args.check_semantic_links and (result['summary']['notes_without_natural_links'] or result['summary']['active_or_unreviewed_link_warnings']):
         return 1
     return 0
 

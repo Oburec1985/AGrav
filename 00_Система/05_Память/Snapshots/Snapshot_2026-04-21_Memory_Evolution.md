@@ -1,4 +1,5 @@
 ---
+agrav_index: false
 memory_id: e0179a5d-a299-46d2-843a-1f89a8bf17e9
 hash: 663aa0883fae41918f79cc224cb4fbc7
 last_indexed: '2026-07-07T09:37:12.527492'
@@ -32,3 +33,9 @@ graph LR
 
 ---
 *Сгенерировано Antigravity в рамках реализации навыка "Memory Compressor".*
+
+## Современные владельцы сведений
+
+- [Граф знаний](../../Relationships.md)
+- [Текущий маршрутизатор](../../%D0%A1%D0%BA%D0%B8%D0%BB%D0%BB%D1%8B_%D0%98%D0%98.md)
+- [Действующая архитектура](../../../20_%D0%9F%D1%80%D0%BE%D0%B5%D0%BA%D1%82%D1%8B/MemoryDB/docs/architecture.md)

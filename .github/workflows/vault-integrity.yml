@@ -34,7 +34,7 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: |
-          python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
+          python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --check-semantic-links --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
       - name: Summarize remaining review items without note content
         run: |
           python - <<'PY'
