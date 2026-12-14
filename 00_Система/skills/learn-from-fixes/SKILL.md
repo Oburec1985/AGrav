@@ -1,39 +1,64 @@
 ---
 name: learn-from-fixes
-description: Convert confirmed bug fixes and recurring implementation mistakes into durable prevention rules. Use after an error has been diagnosed and fixed, especially when the same class of error could recur in this or another project.
+description: Convert confirmed bug fixes, regressions, failed assumptions, and recurring
+  implementation mistakes into durable prevention rules. Use after an error has been
+  diagnosed and fixed in code, configuration, UI, protocols, tests, builds, documentation,
+  or agent workflows, especially when the same class of error could recur in this
+  or another project.
+memory_id: 8c43a07a-02f9-453d-aab5-b79391dddd1c
+hash: f96ad6c54639756b5e3480272855c8ff
+last_indexed: '2026-10-13T13:03:05.528523'
 ---
+# Learn From Fixes
 
-# Обучение на исправлениях
+Turn a verified fix into reusable engineering memory instead of recording only the symptom.
 
-> Обратная ссылка: [Скиллы и Инструкции ИИ](../../Скиллы_ИИ.md)
+## Workflow
 
-После подтверждённого исправления превращать первопричину в проверяемое правило,
-предотвращающее весь класс ошибок, а не только описывающее один симптом.
+1. Confirm the root cause and verify the fix before deriving a rule. Do not promote an untested hypothesis.
+2. State the failure pattern independently of the affected filename, device, or one-off value.
+3. Formulate an actionable rule with:
+   - trigger: when the rule applies;
+   - required action or invariant;
+   - verification that proves compliance.
+4. Search existing system and project rules. Extend the closest rule instead of creating a duplicate.
+5. Choose the narrowest sufficient scope:
+   - system skill or global standards when the rule applies across projects;
+   - project documentation when it depends on that project's architecture, tools, formats, or lifecycle;
+   - error journal for investigation evidence and rejected hypotheses.
+6. Record the rule during the same task as the fix. Link it to the detailed error journal when one exists.
+7. Re-check the implemented fix against the new rule. Add or update a regression test when the project has an agreed test pattern.
 
-## Порядок
+## Rule quality
 
-1. Подтвердить первопричину и проверить исправление. Не превращать гипотезу в правило.
-2. Отделить общий паттерн от имени файла, прибора или разового значения.
-3. Сформулировать: условие применения, обязательное действие/инвариант и проверку.
-4. Найти существующие правила и расширить ближайшее, не создавая дубль.
-5. Выбрать минимальную достаточную область:
-   - системный skill/стандарт — для межпроектного правила;
-   - документация проекта — для его архитектуры, форматов и инструментов;
-   - `errors/` — для доказательств, отвергнутых гипотез и остаточного риска.
-6. Записать правило в той же задаче, где исправлена ошибка.
-7. Повторно сверить код и тесты с новым правилом.
+A useful rule prevents a class of failures. Prefer:
 
-## Критерии повышения до правила
+`When parsing UTF-8 AnsiString text, derive offsets with Length/Pos; never use character-count literals as byte offsets. Verify with non-ASCII input.`
 
-Повышать исправление до долговечного правила, если причина неочевидна, затрагивает
-несколько слоёв, может тихо потерять данные/конфигурацию, не выявляется сборкой или
-с высокой вероятностью будет повторена будущим агентом.
+Avoid:
 
-Не создавать постоянные правила для опечаток, временных внешних сбоев и неподтверждённых
-гипотез, если они не выявили общего шага проверки.
+`Use 10 instead of 6 in the MC-201 parser.`
 
-## Relationships
+Keep rules short, imperative, and testable. Include the rationale only when the constraint would otherwise appear arbitrary.
 
-- [Скиллы и Инструкции ИИ](../../Скиллы_ИИ.md)
-- [Граф знаний](../../Relationships.md)
+## Promotion criteria
 
+Promote a fix into a durable rule when at least one condition is true:
+
+- the cause is non-obvious or crossed subsystem boundaries;
+- the error could silently lose configuration or data;
+- a build could succeed while runtime behavior remains wrong;
+- the same pattern exists in more than one location or project;
+- future agents are likely to repeat the failed approach;
+- the user explicitly requests permanent learning.
+
+Do not create permanent rules for simple typos, transient external failures, or rejected hypotheses unless they reveal a reusable verification step.
+
+## Documentation placement
+
+- Preserve evidence in the project's `errors/` note: symptom, facts, hypotheses, root cause, fix, verification, remaining risk.
+- Put project-specific prevention rules in its development rules, architecture notes, or equivalent authoritative document.
+- Put cross-project rules in the relevant Codex skill and mirror them into AGrav system documentation when AGrav is in scope.
+- Update indexes, relationship maps, and change history required by the knowledge base.
+
+Never claim learning is complete merely because an error note was written. Completion requires an actionable prevention rule in an authoritative location or an explicit decision that the fix does not meet promotion criteria.

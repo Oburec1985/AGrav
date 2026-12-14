@@ -1,3 +1,44 @@
-90_Архив/bu/alf/003/ALF.ZIP
-90_Архив/bu/alf/004/ALF.ZIP
-90_Архив/bu/alf/005/ALF.ZIP
+# Архивы и пакеты
+*.[Zz][Ii][Pp]
+*.7[zZ]
+*.[Rr][Aa][Rr]
+*.[Tt][Aa][Rr]
+*.[Gg][Zz]
+*.tgz
+*.tar.bz2
+*.tar.xz
+
+# Сборки, зависимости и временные файлы
+node_modules/
+__pycache__/
+.build-v*/
+*.py[cod]
+*.[Ee][Xx][Ee]
+*.[Dd][Ll][Ll]
+*.[Dd][Cc][Uu]
+*.o
+*.obj
+*.so
+*.dylib
+*.node
+*.wasm
+*.apk
+*.aab
+*.msi
+~$*
+
+# Локальные данные и материалы для закрытого доступа
+/.obsidian/plugins/corp-proxy/data.json
+/KIMI_MOONSHOT_API_KEY
+/00_Система/01_Персональные_Данные/
+/00_Система/Инструменты/Python_Excel/*.csv
+/00_Система/Инструменты/Python_Excel/*.log
+/00_Система/Инструменты/Python_Excel/*.xls*
+/00_Система/Инструменты/Python_Excel/*.[Jj][Pp][Gg]
+/00_Система/Инструменты/Python_Excel/employees.txt
+/00_Система/Инструменты/Python_Excel/cach/plan.md
+/00_Система/Инструменты/Python_Excel/errors/2026-10-28-xlsm-selection.md
+/20_Проекты/MemoryDB/data/
+/20_Проекты/ТКП/
+/temp/Amnezia_warp.conf
+/temp/CloudeCodeAnything/

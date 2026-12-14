@@ -45,7 +45,8 @@ def normalize_name(name):
     """Normalizes names for robust matching between Excel and result.csv."""
     text = (name or "").upper().replace("Ё", "Е")
     text = re.sub(r"[^А-ЯA-Z0-9\s\.-]", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
+    # Initials may use spaces or dots: А-р А. and А-р.А. are the same name.
+    text = re.sub(r"[\s.]+", "", text)
     return text
 
 
@@ -88,9 +89,9 @@ def resolve_excel_file(excel_ref, search_dir="."):
     for filename in os.listdir(search_dir):
         if filename.startswith("~$"):
             continue
-        if not filename.lower().endswith(".xlsx"):
+        if not filename.lower().endswith((".xlsx", ".xlsm")):
             continue
-        if filename.lower().endswith("_updated.xlsx"):
+        if os.path.splitext(filename)[0].lower().endswith("_updated"):
             continue
         if needle in filename.lower():
             matches.append(os.path.join(search_dir, filename))
@@ -139,7 +140,7 @@ def load_mapping_from_csv(csv_path):
             mapping[name] = value
 
     if duplicates:
-        print(f"WARNING: duplicate names in CSV, last value was used: {sorted(set(duplicates))}")
+        raise ValueError(f"Duplicate names in CSV; check OCR before writing: {sorted(set(duplicates))}")
 
     return mapping
 
@@ -191,7 +192,10 @@ def update_excel_with_mapping(
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"Excel file not found: {file_path}")
 
-    wb = openpyxl.load_workbook(file_path)
+    keep_vba = os.path.splitext(file_path)[1].lower() == ".xlsm"
+    if keep_vba and output_path and not output_path.lower().endswith(".xlsm"):
+        raise ValueError("Macro-enabled workbooks must be saved as .xlsm")
+    wb = openpyxl.load_workbook(file_path, keep_vba=keep_vba)
     if sheet_name is None:
         sheet = wb.active
         print(f"Using active sheet: {sheet.title}")
@@ -222,6 +226,8 @@ def update_excel_with_mapping(
         root, ext = os.path.splitext(file_path)
         output_path = f"{root}_updated{ext}"
 
+    if updated_count == 0:
+        raise ValueError("No employee rows matched; workbook was not saved. Check sheet and name column.")
     wb.save(output_path)
     print(f"Done. Updated {updated_count} rows. Saved as {output_path}")
 
@@ -237,7 +243,7 @@ def build_arg_parser():
     parser = argparse.ArgumentParser(
         description="Update an Excel template using salary values from result.csv/results.csv."
     )
-    parser.add_argument("excel_file", nargs="?", default=None, help="Path to .xlsx file or filename substring. If missing, searches for .xlsx nearby.")
+    parser.add_argument("excel_file", nargs="?", default=None, help="Path to .xlsx/.xlsm or filename substring. Default: search nearby.")
     parser.add_argument("--sheet", default=None, help="Worksheet name. Default: active sheet.")
     parser.add_argument("--name-col", default="B", help="Employee name column, e.g. B or 2. Default: B.")
     parser.add_argument("--target-col", default="H", help="Column to write values, e.g. H or 8. Default: H.")
@@ -267,7 +273,7 @@ def main():
     if not excel_file:
         # Пытаемся найти любой подходящий Excel рядом, если путь не указан
         try:
-            excel_file = resolve_excel_file(".xlsx", args.search_dir)
+            excel_file = resolve_excel_file(".", args.search_dir)
         except Exception:
             raise ValueError("No Excel file provided and none found in current directory.")
 

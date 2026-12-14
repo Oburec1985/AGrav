@@ -1,0 +1,9 @@
+﻿[2026-10-13 16:00:57,015] INFO: Local Qdrant database initialized successfully.
+[2026-10-13 16:00:57,061] INFO: Saved fact acfd5894-3f7a-4600-aa22-44923fe34d21 successfully.
+[NEW] Проиндексирован файл: 20_Проекты/Smoke/check.md (1 чанков)
+Синхронизация завершена. Создано: 1, Обновлено: 0, Пропущено: 0, Удалено из индекса: 0
+[2026-10-13 16:00:57,091] INFO: Searching vault notes for query: 'Проверка переноса рабочего места 79c15654-9b1d-403e-9
+[2026-10-13 16:00:57,103] INFO: Searching facts for query: 'Проверка переноса рабочего места 79c15654-9b1d-403e-996e-cf
+[2026-10-13 16:00:58,395] INFO: Local Qdrant database initialized successfully.
+[2026-10-13 16:00:58,414] INFO: Searching facts for query: 'Проверка переноса рабочего места 79c15654-9b1d-403e-996e-cf
+[2026-10-13 16:00:59,694] INFO: Deleted fact acfd5894-3f7a-4600-aa22-44923fe34d21 successfully.

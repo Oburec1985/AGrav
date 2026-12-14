@@ -337,16 +337,16 @@ def choose_employee_name(ocr_name, employee_dict, block_num):
     matched_name, match_score, top_matches = match_employee_name(ocr_name, employee_dict)
     top_text = ", ".join(f"{emp}:{score:.2f}" for score, emp, _ in top_matches)
 
-    if match_score >= 0.45:
+    if match_score >= 0.8:
         log(f"Блок {block_num}: OCR имени '{ocr_name}' -> '{matched_name}' ({match_score:.3f}). Топ: {top_text}")
         return matched_name
 
     log(
         f"Блок {block_num}: слабое сопоставление имени OCR '{ocr_name}' ({match_score:.3f}), "
-        f"используем лучший словарный вариант '{matched_name}'. Топ: {top_text}",
+        f"сохраняем исходное имя без подстановки '{matched_name}'. Топ: {top_text}",
         "WARNING",
     )
-    return matched_name
+    return ocr_name
 
 def ocr_cell(img_cv, lang='rus', config='--psm 7'):
     """Распознает текст в отдельной ячейке."""
@@ -476,7 +476,8 @@ def parse_amount(value_str):
 
 def amount_is_plausible(value):
     """Отсекает явный OCR-мусор для итоговой выплаты."""
-    return 50000 <= value <= 500000
+    # Small payouts are valid after deductions (e.g. alimony or prior advances).
+    return 0 < value <= 500000
 
 def ocr_amount_cell(img_cv, config=""):
     """Распознает маленькую числовую ячейку несколькими режимами OCR."""

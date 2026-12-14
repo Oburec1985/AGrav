@@ -16,6 +16,7 @@ if /I "%RUN_PARSE%"=="Y" (
 echo.
 echo === 2. Select Excel file ===
 set "SELECT_FILE=%TEMP%\agrav_selected_excel.txt"
+set "SELECTED_EXCEL="
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0select_excel_file.ps1" -OutFile "%SELECT_FILE%"
 if errorlevel 1 goto :fail
 
@@ -64,7 +65,7 @@ if not errorlevel 1 (
     py -c "import sys" >nul 2>nul
     if errorlevel 1 goto :try_python
     py %*
-    exit /b %errorlevel%
+    call exit /b %%errorlevel%%
 )
 
 :try_python
@@ -73,7 +74,7 @@ if not errorlevel 1 (
     python -c "import sys" >nul 2>nul
     if errorlevel 1 goto :try_file_assoc
     python %*
-    exit /b %errorlevel%
+    call exit /b %%errorlevel%%
 )
 
 :try_file_assoc

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "llm-workplace-kit",
+  "platform": "windows",
+  "requirements": ["PowerShell 7", "Python 3.11+", "Codex or compatible LLM harness"],
+  "skillCount": 24,
+  "requiredSkills": [
+    "clear-code",
+    "error-investigation",
+    "project-iteration-log",
+    "learn-from-fixes",
+    "rlm-search",
+    "memorydb",
+    "device-lifecycle-programming",
+    "runtime-programming",
+    "pogonyala",
+    "dreamteam"
+  ],
+  "excludedPrivateData": [
+    "MemoryDB/data",
+    "MemoryDB/model_cache",
+    "MemoryDB logs",
+    "Obsidian vault contents",
+    "secrets and credentials"
+  ]
+}

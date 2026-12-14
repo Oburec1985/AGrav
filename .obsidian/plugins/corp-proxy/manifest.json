@@ -1,0 +1,9 @@
+{
+  "id": "corp-proxy",
+  "name": "Corporate Proxy",
+  "version": "1.0.0",
+  "minAppVersion": "1.0.0",
+  "description": "Routes Obsidian network traffic through an HTTP proxy that requires Basic authentication (corporate Squid proxy).",
+  "author": "local",
+  "isDesktopOnly": true
+}

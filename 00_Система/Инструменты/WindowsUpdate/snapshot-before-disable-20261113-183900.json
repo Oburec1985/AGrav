@@ -1,0 +1,140 @@
+﻿{
+    "Created":  "2026-11-13T18:39:00.3258894+03:00",
+    "Computer":  "SKRIPNIKPC2",
+    "Services":  [
+                     {
+                         "Name":  "wuauserv",
+                         "StartType":  "Manual",
+                         "Status":  "Running"
+                     },
+                     {
+                         "Name":  "UsoSvc",
+                         "StartType":  "Automatic",
+                         "Status":  "Running"
+                     },
+                     {
+                         "Name":  "WaaSMedicSvc",
+                         "StartType":  "Manual",
+                         "Status":  "Stopped"
+                     }
+                 ],
+    "PolicyValues":  [
+                         {
+                             "Key":  "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+                             "Name":  "DisableWindowsUpdateAccess",
+                             "Exists":  false,
+                             "Value":  null,
+                             "Type":  null
+                         },
+                         {
+                             "Key":  "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+                             "Name":  "DoNotConnectToWindowsUpdateInternetLocations",
+                             "Exists":  false,
+                             "Value":  null,
+                             "Type":  null
+                         },
+                         {
+                             "Key":  "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+                             "Name":  "SetDisableUXWUAccess",
+                             "Exists":  false,
+                             "Value":  null,
+                             "Type":  null
+                         },
+                         {
+                             "Key":  "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+                             "Name":  "NoAutoUpdate",
+                             "Exists":  false,
+                             "Value":  null,
+                             "Type":  null
+                         },
+                         {
+                             "Key":  "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+                             "Name":  "AUOptions",
+                             "Exists":  false,
+                             "Value":  null,
+                             "Type":  null
+                         }
+                     ],
+    "ScheduledTasks":  [
+                           {
+                               "Path":  "\\Microsoft\\Windows\\WindowsUpdate\\",
+                               "Name":  "Refresh Group Policy Cache",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\WindowsUpdate\\",
+                               "Name":  "Scheduled Start",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "MusUx_UpdateInterval",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Reboot_AC",
+                               "State":  "Disabled"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Reboot_Battery",
+                               "State":  "Disabled"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Report policies",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Schedule Maintenance Work",
+                               "State":  "Disabled"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Schedule Scan",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Schedule Scan Static Task",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Schedule Wake To Work",
+                               "State":  "Disabled"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Schedule Work",
+                               "State":  "Disabled"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "Start Oobe Expedite Work",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "StartOobeAppsScanAfterUpdate",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "StartOobeAppsScan_LicenseAccepted",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "UpdateModelTask",
+                               "State":  "Ready"
+                           },
+                           {
+                               "Path":  "\\Microsoft\\Windows\\UpdateOrchestrator\\",
+                               "Name":  "USO_UxBroker",
+                               "State":  "Ready"
+                           }
+                       ]
+}

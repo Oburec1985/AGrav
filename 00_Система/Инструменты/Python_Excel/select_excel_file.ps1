@@ -35,17 +35,25 @@ if ([string]::IsNullOrWhiteSpace($Mask)) {
     $Mask = "РСС"
 }
 
-$files = Get-ChildItem -LiteralPath (Get-Location) -File -Filter "*.xlsx" |
+$files = @(Get-ChildItem -LiteralPath $PSScriptRoot -File |
     Where-Object {
+        $_.Extension -in @('.xlsx', '.xlsm') -and
         $_.Name -notlike "~$*" -and
-        $_.Name -notlike "*_updated.xlsx" -and
+        $_.BaseName -notlike "*_updated" -and
         $_.Name -like ("*" + $Mask + "*")
     } |
-    Sort-Object Name
+    Sort-Object Name)
 
 if (-not $files) {
     Write-Host "Excel files not found by substring: $Mask"
     $manual = Read-Host "Enter Excel path manually"
+    $manual = $manual.Trim().Trim('"')
+    if ([string]::IsNullOrWhiteSpace($manual) -or
+        -not (Test-Path -LiteralPath $manual -PathType Leaf) -or
+        [System.IO.Path]::GetExtension($manual) -notin @('.xlsx', '.xlsm')) {
+        Write-Host "No valid .xlsx/.xlsm file selected. Update cancelled."
+        exit 1
+    }
     $manualForCmd = Get-CmdSafePath -Path $manual
     [System.IO.File]::WriteAllText($OutFile, $manualForCmd, [System.Text.UTF8Encoding]::new($false))
     exit 0

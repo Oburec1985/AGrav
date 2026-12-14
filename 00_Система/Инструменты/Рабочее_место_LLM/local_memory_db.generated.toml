@@ -1,0 +1,9 @@
+[mcp_servers.local_memory_db]
+command = 'D:\LLMWorkplace\MemoryDB\.venv\Scripts\python.exe'
+args = ['D:\LLMWorkplace\MemoryDB\src\main.py']
+startup_timeout_sec = 120
+
+[mcp_servers.local_memory_db.env]
+PYTHONPATH = 'D:\LLMWorkplace\MemoryDB'
+AGRAV_ROOT = 'D:\works\AGrav'
+ORIGINAL_RECORDER_ROOT = 'D:\works\windev-v3.9'

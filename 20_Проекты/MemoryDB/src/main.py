@@ -1,9 +1,16 @@
 import logging
+import json
+import os
+from pathlib import Path
 import sys
+import threading
+import time
+from functools import wraps
 from typing import List, Optional, Dict, Any
 from mcp.server.fastmcp import FastMCP
 
 from src.database import MemoryDatabase
+from src.config import DATA_DIR
 
 # Настройка логирования в stderr (чтобы не нарушать JSON-RPC протокол в stdout)
 logging.basicConfig(
@@ -16,15 +23,61 @@ logger = logging.getLogger("mcp_memory_db")
 # Создаем экземпляр MCP-сервера
 mcp = FastMCP("MemoryDB")
 
-# Инициализируем локальную базу данных
-try:
-    db = MemoryDatabase()
-    logger.info("Local Qdrant database initialized successfully.")
-except Exception as e:
-    logger.error(f"Failed to initialize database: {e}")
-    sys.exit(1)
+# Each request owns Qdrant only for its duration. Multiple MCP processes
+# wait for the local storage lock instead of failing during server startup.
+_request_state = threading.local()
+_request_lock = threading.RLock()
+_owner_file = DATA_DIR / "memorydb_owner.json"
+
+class _DatabaseProxy:
+    def __getattr__(self, name):
+        return getattr(_request_state.database, name)
+
+db = _DatabaseProxy()
+
+def with_database(fn):
+    @wraps(fn)
+    def wrapped(*args, **kwargs):
+        with _request_lock:
+            deadline = time.monotonic() + 300
+            while True:
+                try:
+                    database = MemoryDatabase()
+                    break
+                except RuntimeError as exc:
+                    if 'already accessed by another instance' not in str(exc):
+                        raise
+                    if time.monotonic() >= deadline:
+                        try:
+                            owner = _owner_file.read_text(encoding='utf-8')
+                        except OSError:
+                            owner = 'unknown (possibly an older server)'
+                        raise RuntimeError(f'MemoryDB is busy; owner: {owner}') from exc
+                    time.sleep(0.25)
+            _request_state.database = database
+            try:
+                _owner_file.write_text(json.dumps({"pid": os.getpid(), "parent_pid": os.getppid(),
+                    "agent": os.getenv("MEMORYDB_AGENT", "unknown"), "operation": fn.__name__},
+                    ensure_ascii=False), encoding="utf-8")
+                return fn(*args, **kwargs)
+            finally:
+                try:
+                    _owner_file.unlink(missing_ok=True)
+                finally:
+                    del _request_state.database
+                    database.client.close()
+    return wrapped
 
 @mcp.tool()
+def memorydb_status() -> dict:
+    """Report the current database owner and operation without opening Qdrant."""
+    try:
+        return {"busy": True, "owner": json.loads(_owner_file.read_text(encoding="utf-8"))}
+    except (OSError, ValueError):
+        return {"busy": None, "note": "No owner reported; older servers do not report ownership."}
+
+@mcp.tool()
+@with_database
 def save_memory_fact(
     fact: str, 
     tags: List[str], 
@@ -49,6 +102,7 @@ def save_memory_fact(
         return f"Ошибка при сохранении факта: {str(e)}"
 
 @mcp.tool()
+@with_database
 def search_memory_facts(
     query: str, 
     limit: int = 5, 
@@ -75,6 +129,7 @@ def search_memory_facts(
         return [{"error": f"Ошибка при поиске: {str(e)}"}]
 
 @mcp.tool()
+@with_database
 def delete_memory_fact(fact_id: str) -> str:
     """
     Удалить факт из памяти по его идентификатору UUID.
@@ -94,6 +149,7 @@ def delete_memory_fact(fact_id: str) -> str:
         return f"Ошибка при удалении факта: {str(e)}"
 
 @mcp.tool()
+@with_database
 def list_memory_facts(limit: int = 50) -> List[Dict[str, Any]]:
     """
     Вывести список последних сохраненных фактов, упорядоченных по времени создания (новые сверху).
@@ -108,6 +164,7 @@ def list_memory_facts(limit: int = 50) -> List[Dict[str, Any]]:
         return [{"error": f"Ошибка при выводе списка: {str(e)}"}]
 
 @mcp.tool()
+@with_database
 def sync_vault_notes(dry_run: bool = False) -> str:
     """
     Синхронизировать базу знаний AGrav с векторной БД Qdrant.
@@ -132,6 +189,7 @@ def sync_vault_notes(dry_run: bool = False) -> str:
         return f"Ошибка при синхронизации: {str(e)}"
 
 @mcp.tool()
+@with_database
 def search_vault_notes(
     query: str,
     limit: int = 5,
@@ -155,6 +213,7 @@ def search_vault_notes(
         return [{"error": f"Ошибка при поиске по заметкам: {str(e)}"}]
 
 @mcp.tool()
+@with_database
 def sync_original_recorder_sources(dry_run: bool = False) -> str:
     """Index configured read-only source directories of original Recorder."""
     try:
@@ -167,6 +226,7 @@ def sync_original_recorder_sources(dry_run: bool = False) -> str:
 
 
 @mcp.tool()
+@with_database
 def search_original_recorder_sources(
     query: str,
     limit: int = 8
@@ -181,6 +241,20 @@ def search_original_recorder_sources(
     except Exception as e:
         logger.error(f"Original Recorder semantic search failed: {e}")
         return [{"error": str(e)}]
+
+
+@mcp.tool()
+@with_database
+def get_related_project_facts(project_context: str, seed_ids: Optional[List[str]] = None,
+                              tags: Optional[List[str]] = None, limit: int = 10) -> Dict[str, Any]:
+    """Return a bounded same-project neighborhood linked by shared fact tags.
+
+    Use seed UUIDs from semantic search or pass topic tags. With neither, return
+    recent project facts. Tags represent metadata links, not proven relations.
+    """
+    from src.config import RECORDS_DIR
+    from src.memory_graph import related_facts
+    return related_facts(RECORDS_DIR, project_context, seed_ids, tags, limit)
 
 
 if __name__ == "__main__":

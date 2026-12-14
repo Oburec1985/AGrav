@@ -1,87 +1,85 @@
 ---
 name: rlm-search
-description: 'Системный навык RLM (Recursive Language Models): итеративный поиск,
-  сверка с оригиналом, анализ логов и длинного контекста без context rot. Для любого
-  ИИ-агента; практический протокол задач.'
-memory_id: 87a09901-244c-43db-8d9f-5199a7714663
-hash: 5594d7dabe980f73567c49d96860c018
-last_indexed: '2026-07-07T11:07:27.486575'
+description: Recursive Language Models (RLM) workflow for long-context programming,
+  code archaeology, iterative search, log/protocol analysis, and debugging tasks that
+  cannot be solved by one grep/read pass. Use when working with large repositories,
+  AGrav knowledge-base research, Delphi-to-Lazarus comparisons, RecorderLnx/MIC140
+  investigations, network device protocol debugging, original-vs-port behavior comparison,
+  or any task requiring hypothesis-driven recursive search with durable findings.
+memory_id: 7e1f6155-ad2b-4811-a8b6-1b14cc24f70b
+hash: f78dc98b6525ead11bff409558d5ca20
+last_indexed: '2026-10-13T13:03:07.694106'
 ---
-# RLM — выполнение и поиск
+# RLM Search
 
-**Для агентов (Cursor/Codex):** этот файл — основной протокол.  
-**Теория + Python:** [reference.md](reference.md)  
-**Архитектура:** [Recursive_Language_Models.md](../../../10_Работа/Программирование/Методологии/Recursive_Language_Models.md)  
-**Cursor-копия:** `~/.cursor/skills/rlm-search/SKILL.md`
+Use this skill to keep long investigations sharp: do not load everything into the prompt. Work in small cycles of hypothesis, narrow search, confirmed facts, and state update.
 
-## Когда использовать
+## Core Loop
 
-- Сверхдлинный контекст: логи, vault, порт Delphi→Lazarus, 50+ файлов.
-- Многошаговая отладка с гипотезами (см. `errors/` в проекте).
-- Сверка цепочки «диалог → переменные → BIOS» с оригиналом Recorder.
-- Задача не решается одним grep/read.
+1. Define the goal and readiness criterion in one paragraph.
+2. Split the task into 3-7 concrete subquestions.
+3. For each subquestion, run a narrow search first (`rg`, file names, symbols, logs, packet markers), then read only the relevant files.
+4. Record confirmed facts with `file:line`, command output, log fragment, packet timestamp, or exact artifact path.
+5. Update the working state: accepted facts, rejected hypotheses, open questions, next search.
+6. Use a subagent only for isolated branches with a narrow prompt and limited depth.
+7. Finish by comparing the result with the original user request and the readiness criterion.
 
-## Принцип
+When Qdrant MCP search is available, make semantic retrieval the first narrow
+search for AGrav and original Recorder archaeology:
 
-Не читать всё в промпт. Итерации: **гипотеза → узкий поиск → факт → обновление состояния**. Подзадачи — рекурсивно (дочерний агент / `rlm_query`).
+- use `search_vault_notes` for AGrav knowledge;
+- use `search_original_recorder_sources` for `windev-v3.9` code;
+- keep result limits small (normally 5-12 chunks);
+- follow every result with a primary-file read at the returned line range;
+- use `rg` for exact symbols, callers, constants, and completeness checks;
+- fall back to narrow `rg` if MCP is unavailable, never to bulk file loading.
 
-## Qdrant-first: оригинальный Recorder
+For original Recorder work, do not silently assume that MemoryDB is available:
 
-При работе с `D:\works\windev-v3.9` сначала вызывать
-`search_original_recorder_sources` с описанием поведения и известными
-символами. Запрашивать 5–12 чанков, затем проверять релевантные результаты в
-оригинальном файле по возвращённому диапазону строк и трассировать точные
-символы/вызовы через `rg`. Эмбеддинги служат навигацией, а не окончательным
-доказательством. Индексирование работает только на чтение и никогда не должно
-изменять дерево оригинального Recorder.
+1. Search the active tool list for `search_original_recorder_sources`.
+2. If present, call it before `rg`.
+3. If absent, run `scripts/search_original_recorder.py --health`, then use
+   `scripts/search_original_recorder.py "<semantic query>" --limit 8`.
+4. If both MCP and CLI fail, report the failure once and use narrow `rg`.
+5. Always open the returned absolute file and verify the cited line range;
+   embeddings are navigation, not primary evidence.
 
-## API → инструменты
+## MemoryDB
 
-| RLM | Агент / Инструменты |
-|-----|---------------------|
-| `context` | Пути, репо; читать выборочно |
-| REPL-цикл | grep, `search_vault_notes` (семантический поиск), read, shell |
-| `llm_query` | Анализ одного фрагмента |
-| `rlm_query` | Subagent / Task с узким промптом |
-| `answer["ready"]` | Чеклист «задание закрыто» |
-| `sync` | `sync_vault_notes` (обновление индекса заметок после правок) |
+For MemoryDB tool selection, MCP registration, startup diagnostics, fallback,
+indexing, and safety rules, read and follow the separate
+[$memorydb skill](../memorydb/SKILL.md). Keep this RLM workflow focused on the
+investigation loop and use MemoryDB as its semantic-retrieval layer.
 
-## Алгоритм задачи
+## Use For
 
-1. **Цель и критерий готовности** — одним абзацем.
-2. **Декомпозиция** — 3–7 подвопросов.
-3. **Цикл (≤10 шагов):** гипотеза → поиск → факт (файл:строка) → таблица находок.
-4. **Рекурсия:** изолированная подзадача → дочерний агент (глубина ≤3).
-5. **Завершение:** итог + самопроверка по исходному заданию.
+- Large repositories, logs, generated files, or knowledge bases where full-context reading causes context rot.
+- Programming tasks involving legacy-to-new comparisons, especially Delphi/Windows Recorder to Lazarus/RecorderLnx.
+- Protocol, device, or MIC140 work where behavior must be matched against an original implementation.
+- Debugging with repeated hypotheses, failed attempts, or existing `errors/*.md` investigation memory.
+- Questions that need recursive search across AGrav, source code, tests, documentation, and runtime traces.
 
-## Ограничения
+## Rules
 
-- Не повторять отклонённые гипотезы без новых данных.
-- Читать `errors/*.md` до новых проверок.
-- Без деструктивных команд без явного запроса.
+- Read existing relevant `errors/*.md` before forming new debugging hypotheses.
+- Keep a small findings table or notes list during the investigation.
+- Do not repeat rejected hypotheses without new evidence.
+- Prefer primary artifacts: source code, tests, original Recorder behavior, logs, packet captures, and generated dumps.
+- Avoid destructive commands unless explicitly requested and approved.
+- For durable project knowledge, update the relevant AGrav note or project documentation when the result is significant.
 
-## Пример (MIC-140)
+## Network Device Debugging
 
-| Шаг | Действие |
-|-----|----------|
-| 1 | `mic140ppext.cpp`: calibr → SetCommutChan |
-| 2 | `MIC140_48v2mod.cpp`: desc для num_chan=24,28 |
-| 3 | Лог: desc25 vs desc29 |
-| 4 | Subagent: только `uRecorderMic140v2ChanDesc.pas` |
-| 5 | Стенд: block1 vs устойчивое CH25 |
+When debugging a network-connected device or protocol, create a capture plan before changing code:
 
-## Сетевая отладка приборов
+1. Identify device-specific traffic markers: IP, port, command bytes, frame header, payload length, CRC/checksum, channel number, module id, or known MIC140 command pattern.
+2. Start a sniffer/capture with a restrictive filter for those markers. Prefer saving raw captures as `.pcapng` plus a decoded text/CSV dump.
+3. Capture a control trace from the known-good original program when possible. For MIC140, run the original Windows Recorder, let the user press "view"/polling actions several times, and save that exchange as the reference dump.
+4. Capture the new implementation under the same action sequence.
+5. Compare packet order, timing, request/response sizes, command ids, payload bytes, checksums, retries, and connection lifecycle.
+6. Store captures under a project-local diagnostic folder such as `captures/`, `dumps/`, `cach/`, or `errors/` with timestamped names and a short `README`/note describing scenario, filter, device address, and app version.
 
-Если задача касается сетевого прибора или протокола, перед изменением кода делай контрольный план захвата:
-
-1. Определи признаки трафика устройства: IP, порт, командные байты, заголовок кадра, длину, CRC/checksum, номер канала, id модуля или известный шаблон MIC140.
-2. Запусти сниффер с узким фильтром по этим признакам. Сохраняй сырой `.pcapng` и декодированный текстовый/CSV дамп.
-3. По возможности сначала сними эталон с известной рабочей программы. Для MIC140 запусти оригинальный Windows Recorder, попроси пользователя несколько раз нажать просмотр/опрос, сохрани этот обмен как reference dump.
-4. Сними дамп новой реализации при той же последовательности действий.
-5. Сравни порядок пакетов, тайминги, размеры запросов/ответов, command id, payload, checksum, повторы и жизненный цикл соединения.
-6. Клади дампы в проектную диагностическую папку (`captures/`, `dumps/`, `cach/` или `errors/`) с датой, сценарием, фильтром, адресом прибора и версией программы.
-
-Имена файлов:
+Suggested naming:
 
 ```text
 captures/YYYY-MM-DD_mic140_original_recorder_view_01.pcapng
@@ -90,7 +88,19 @@ captures/YYYY-MM-DD_mic140_recorderlnx_view_01.pcapng
 captures/YYYY-MM-DD_mic140_compare_notes.md
 ```
 
-## Подробности
+If no packet sniffer is available yet, first build or script the smallest useful one: capture timestamp, direction, endpoint, length, hex payload, and decoded device-specific fields. Keep the parser separate from production code unless it is intentionally becoming a reusable diagnostic tool.
 
-- Полный справочник и Python: [reference.md](reference.md)
-- История методологии: [История_изменений.md](../../../90_Архив/История_изменений.md)
+## RLM Tools Mapping
+
+| RLM concept | Codex practice |
+| --- | --- |
+| `context` | Workspace paths, logs, captures, AGrav notes; load selectively |
+| REPL loop | `rg`, targeted file reads, tests, scripts, packet decoders |
+| `llm_query` | Analyze one fragment or packet sequence |
+| `rlm_query` | Subagent with a narrow subtask |
+| `answer["ready"]` | Final self-check against readiness criterion |
+
+## References
+
+- Read `references/reference.md` when theory, pseudo-API, or the Python RLM sandbox pattern is useful.
+- In AGrav, the source copy is `D:\works\AGrav\00_Система\skills\rlm-search\SKILL.md`.

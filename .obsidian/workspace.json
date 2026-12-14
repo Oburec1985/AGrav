@@ -4,24 +4,53 @@
     "type": "split",
     "children": [
       {
-        "id": "2250e8f00f225a76",
+        "id": "7c2e3297aedf1b56",
         "type": "tabs",
         "children": [
           {
-            "id": "6507e5ff055e1daf",
+            "id": "8cc281b2923f5404",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "00_Система/Relationships.md",
+                "file": "temp/CloudeCodeAnything/skills/crosspost/SKILL.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "Relationships"
+              "title": "SKILL"
+            }
+          },
+          {
+            "id": "a64a8862b053face",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/User/Documents/Codex/2026-12-09/new-chat-3/outputs/Подбор_приборов_для_испытания_циклона.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "Подбор_приборов_для_испытания_циклона"
+            }
+          },
+          {
+            "id": "f0ee167f13dabe26",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "temp/CloudeCodeAnything/docker/context-profiles/complex-eval/reference4/production-ready/CHANGELOG.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "CHANGELOG"
             }
           }
-        ]
+        ],
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -55,7 +84,7 @@
             "state": {
               "type": "search",
               "state": {
-                "query": "lazarus",
+                "query": "",
                 "matchingCase": false,
                 "explainSearch": false,
                 "collapseAll": false,
@@ -115,12 +144,12 @@
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "temp/Декларации/ИНСТРУКЦИЯ.md",
+                "file": "00_Система/skills/pogonyala/SKILL.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
               "icon": "links-going-out",
-              "title": "Исходящие ссылки из ИНСТРУКЦИЯ"
+              "title": "Исходящие ссылки"
             }
           },
           {
@@ -168,7 +197,7 @@
             }
           }
         ],
-        "currentTab": 4
+        "currentTab": 2
       }
     ],
     "direction": "horizontal",
@@ -185,35 +214,35 @@
       "bases:Создать новую базу": false
     }
   },
-  "active": "6507e5ff055e1daf",
+  "active": "f0ee167f13dabe26",
   "lastOpenFiles": [
-    "00_Система/Технологический_стек.md",
-    "00_Система/Relationships.md",
-    "00_Система/Скиллы_ИИ.md",
+    "20_Проекты/Настройка_рабочего_места_LLM_агентов/output/ppt1B6F.tmp",
+    "20_Проекты/Цех_Проектов.md",
+    "file:C:/Users/User/Documents/Codex/2026-12-14/x20/outputs/README.md",
+    "10_Работа/Оборудование/Датчики/GlobalTest/Notes/датчики/GlobalTest_Sensors/Промышленные акселерометры/AP1588/AP1588-X4.md",
+    "15_Дом/Личные_Системы.md",
+    "file:C:/Users/User/Documents/ChatGPT/Лопатки/docs/driver-design-principles.md",
+    "file:D:/distr/v2ray/conf/VPN-Amnezia-v2ray-Dec04/README.md",
+    "file:D:/works/mera/lopatki/gh/docs/other-pc-setup.md",
+    "15_Дом/Сети_и_Связь/🌐_Сети_и_Связь.md",
+    "00_Система/skills/pogonyala/SKILL.md",
+    "file:C:/Users/User/Downloads/README.md",
+    "README.md",
+    "00_Система/skills/lazarus-integrations/SKILL.md",
+    "00_Система/skills/extensible-program-architecture/SKILL.md",
+    "00_Система/Глобальный_индекс_работ.md",
+    "00_Система/01_Персональные_Данные/ЧТО_СРАБОТАЛО.md",
+    "20_Проекты/CoachPay/Проблемы_сборки.md",
+    "20_Проекты/CoachPay/Описание_для_магазина.md",
+    "20_Проекты/CoachPay/Описание.md",
     "00_Система/Оглавление.md",
-    "10_Работа/Бизнес_Процессы/Бизнес_процесс_ТКП.md",
-    "10_Работа/Бизнес_Процессы/Бизнес_процессы.md",
-    "10_Работа/Бизнес_Процессы/Работа_с_договорами.md",
-    "10_Работа/Заказчики/Жуковский_Веломотозавод.md",
-    "10_Работа/Заказчики/Каталог_Заказчиков.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/classes/IChartRenderer.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/classes/IChartFrameListener.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/Глава_01_Костяк_компонента/02_Structure.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/Описание.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/Оглавление.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/метода_кодирования.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/notes/01_Иерархия_классов_cChart.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/classes/TChartLayoutRect.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/classes/TChartPage.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/classes/TChartModel.md",
-    "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Docs/Глава_02_Архитектурные_решения/01_Class_Diagram.md",
+    "00_Система/Код_Стандарты.md",
+    "10_Работа/Оборудование/Датчики/GlobalTest/Notes/датчики/GlobalTest_Sensors/Вибропреобразователь/Ускорения/С выходом по напряжению/Общего назначения/Однокомпонентный/Вибропреобразователь AP2028-100.md",
+    "10_Работа/Оборудование/Датчики/GlobalTest/Notes/датчики/GlobalTest_Sensors/Вибропреобразователь/!Оглавление_Вибропреобразователь.md",
+    "10_Работа/Оборудование/Датчики/GlobalTest/Notes/датчики/GlobalTest_Sensors/Вибропреобразователь/Ускорения/Низкочастотный/Акселерометр AP4001.md",
+    "10_Работа/Оборудование/Датчики/GlobalTest/Notes/датчики/GlobalTest_Sensors/Вибропреобразователь/Перемещения/С выходом по напряжению/Вибропреобразователь D200.md",
+    "20_Проекты/FRF/plgEvalFRF_назначение_и_изменения_2026-05-19.md",
     "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Приложения/Pasted image 20260428235059.png",
-    "20_Проекты/Разработка_Delphi/Localization/localization_guide.md",
-    "20_Проекты/Разработка_Delphi/Lazarus/RecorderLnx/Summary.md",
-    "00_Система/01_Персональные_Данные/Аккаунты.md",
-    "00_Система/01_Персональные_Данные/Selectel.md",
-    "10_Работа/Программирование/Методологии/Recursive_Language_Models.md",
-    "00_Система/skills/rlm-search/reference.md",
     "00_Система/skills/rlm-search",
     "00_Система/skills",
     "20_Проекты/Разработка_Delphi/OpenGLChartLazarus/Приложения/Pasted image 20260428235456.png",

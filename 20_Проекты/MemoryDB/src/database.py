@@ -14,11 +14,15 @@ class MemoryDatabase:
     
     def __init__(self):
         self.client = QdrantClient(path=DB_PATH)
-        self.embedder = LocalEmbedder()
-        self._ensure_collection()
-        self._ensure_notes_collection()
-        self._ensure_source_collection()
-        self._sync_with_disk()
+        try:
+            self.embedder = LocalEmbedder()
+            self._ensure_collection()
+            self._ensure_notes_collection()
+            self._ensure_source_collection()
+            self._sync_with_disk()
+        except BaseException:
+            self.client.close()
+            raise
         
     def _sync_with_disk(self):
         """
