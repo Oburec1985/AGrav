@@ -33,7 +33,7 @@ from src.database import MemoryDatabase
 from src.config import BASE_DIR
 
 # Директории для сканирования (относительно AGrav root)
-AGRAV_ROOT = BASE_DIR.parent.parent # d:\works\AGrav
+AGRAV_ROOT = Path(os.getenv("AGRAV_ROOT") or BASE_DIR.parent.parent) # d:\works\AGrav
 FOLDERS_TO_SCAN = [
     "00_Система",
     "10_Работа",
@@ -49,8 +49,11 @@ EXCLUDE_DIRS = {
     "scratch",
     "MemoryDB",  # Исключаем сам проект базы данных
     ".git",
-    ".obsidian"
+    ".obsidian",
+    "distribution", "handoff", "01_Персональные_Данные", "Навигация_каталогов"
 }
+
+EXCLUDE_FILE_STEMS = {'github-recovery-codes'}  # Never read or embed local recovery codes.
 
 class VaultIndexer:
     def __init__(self, db: MemoryDatabase):
@@ -81,22 +84,25 @@ class VaultIndexer:
 
     def parse_markdown_file(self, file_path: Path) -> Tuple[Dict[str, Any], str, str]:
         """Парсит markdown файл, извлекая frontmatter и остальное содержимое."""
-        with open(file_path, "r", encoding="utf-8", errors="ignore") as f:
+        with open(file_path, "r", encoding="utf-8-sig", newline="") as f:
             content = f.read()
 
         frontmatter = {}
         markdown_content = content
 
         # Регулярное выражение для поиска YAML frontmatter в начале файла
-        match = re.match(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
+        match = re.match(r"^---[ \t]*\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|$)", content, re.DOTALL)
         if match:
             yaml_block = match.group(1)
             markdown_content = content[match.end():]
             try:
                 frontmatter = yaml.safe_load(yaml_block) or {}
+                if not isinstance(frontmatter, dict):
+                    raise ValueError("frontmatter must be a mapping")
             except Exception as e:
-                import sys
-                print(f"[Предупреждение] Ошибка парсинга frontmatter в {file_path}: {e}", file=sys.stderr)
+                raise ValueError(f"Invalid frontmatter in {file_path}") from e
+        elif content.startswith("---\n") or content.startswith("---\r\n"):
+            raise ValueError(f"Unclosed frontmatter in {file_path}")
 
         return frontmatter, markdown_content, content
 
@@ -106,6 +112,7 @@ class VaultIndexer:
         yaml_block = yaml.dump(frontmatter, allow_unicode=True, sort_keys=False).strip()
         line_ending = "\r\n" if "\r\n" in original_content else "\n"
         
+        yaml_block = yaml_block.replace("\n", line_ending)
         new_content = f"---{line_ending}{yaml_block}{line_ending}---{line_ending}{markdown_content}"
         
         # Перезаписываем файл
@@ -171,130 +178,87 @@ class VaultIndexer:
         return final_chunks
 
     def sync(self, dry_run: bool = False) -> Dict[str, Any]:
-        """
-        Сканирует хранилище AGrav, сверяет хэши и обновляет базу Qdrant.
-        Удаляет из базы чанки для удаленных файлов.
-        """
-        print("=== Старт синхронизации базы знаний с Qdrant ===")
-        
-        # 1. Получаем все memory_id, которые сейчас проиндексированы в Qdrant
-        indexed_memories = self.db.get_all_indexed_memory_ids()
-        print(f"Всего заметок в индексе Qdrant: {len(set(indexed_memories.keys()))}")
-
-        found_files = []
-        updated_count = 0
-        created_count = 0
-        skipped_count = 0
-        active_memory_ids = set()
-
-        # 2. Сканируем директории
-        for folder in FOLDERS_TO_SCAN:
-            folder_path = self.root_path / folder
-            if not folder_path.exists():
+        """Reconcile the derived note index. Never remove stale entries after an incomplete scan."""
+        roots = [self.root_path / folder for folder in FOLDERS_TO_SCAN]
+        if not self.root_path.is_dir() or not (self.root_path / "README_AI.md").is_file() or not any(p.is_dir() for p in roots):
+            raise ValueError("AGRAV_ROOT must point to an existing AGrav vault with README_AI.md and knowledge folders")
+        indexed = self.db.get_note_index_state()
+        counts = dict(created=0, updated=0, skipped=0, deleted=0, errors=0)
+        found = []
+        def scan_error(exc):
+            counts["errors"] += 1
+            print(f"[SCAN ERROR] {exc}", file=sys.stderr)
+        for folder in roots:
+            if not folder.is_dir():
                 continue
-                
-            for root, dirs, files in os.walk(folder_path):
-                # Исключаем служебные папки
-                dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
-                
-                for file in files:
-                    if file.endswith(".md"):
-                        found_files.append(Path(root) / file)
-
-        print(f"Найдено Markdown-файлов для проверки: {len(found_files)}")
-
-        # 3. Обрабатываем каждый файл
-        for file_path in found_files:
+            for root, dirs, files in os.walk(folder, onerror=scan_error):
+                dirs[:] = sorted(d for d in dirs if d not in EXCLUDE_DIRS and not d.startswith(".") and not (Path(root) / d).is_symlink())
+                for name in sorted(files):
+                    file = Path(root) / name
+                    if (name.lower().endswith(".md") and not name.startswith(".")
+                        and file.stem.casefold() not in EXCLUDE_FILE_STEMS
+                        and not file.is_symlink()):
+                        found.append(file)
+        # Read all note identities before any mutations, so copied YAML cannot overwrite another note.
+        prepared, owners, active = [], {}, set()
+        for file in found:
             try:
-                frontmatter, markdown_content, original_content = self.parse_markdown_file(file_path)
-                
-                # Считаем хэш контента (без учета frontmatter)
-                content_hash = self.calculate_hash(markdown_content)
-                
-                memory_id = frontmatter.get("memory_id")
-                old_hash = frontmatter.get("hash")
-                
-                # Файл изменен или новый
-                need_reindex = False
-                is_new = False
-                
-                if not memory_id:
-                    memory_id = str(uuid.uuid4())
-                    need_reindex = True
-                    is_new = True
-                elif old_hash != content_hash:
-                    need_reindex = True
-                
-                active_memory_ids.add(memory_id)
-                
-                if need_reindex:
-                    if dry_run:
-                        print(f"[Dry Run] Требует индексации: {file_path.relative_to(self.root_path)}")
-                        if is_new:
-                            created_count += 1
-                        else:
-                            updated_count += 1
-                        continue
-
-                    project_context = self.get_project_context(file_path)
-                    
-                    # Нарезаем на чанки
-                    chunks = self.chunk_markdown(markdown_content)
-                    for c in chunks:
-                        c["project_context"] = project_context
-                        
-                    # Сохраняем в Qdrant
-                    relative_path_str = str(file_path.relative_to(self.root_path)).replace("\\", "/")
-                    success = self.db.save_note_chunks(
-                        memory_id=memory_id,
-                        file_path=relative_path_str,
-                        content_hash=content_hash,
-                        chunks=chunks
-                    )
-                    
-                    if success:
-                        # Обновляем frontmatter в файле
-                        frontmatter["memory_id"] = memory_id
-                        frontmatter["hash"] = content_hash
-                        frontmatter["last_indexed"] = datetime.utcnow().isoformat()
-                        
-                        self.update_file_frontmatter(file_path, frontmatter, markdown_content, original_content)
-                        
-                        if is_new:
-                            print(f"[NEW] Проиндексирован файл: {relative_path_str} ({len(chunks)} чанков)")
-                            created_count += 1
-                        else:
-                            print(f"[MODIFIED] Переиндексирован файл: {relative_path_str} ({len(chunks)} чанков)")
-                            updated_count += 1
-                    else:
-                        print(f"[ОШИБКА] Не удалось проиндексировать {relative_path_str}")
-                else:
-                    skipped_count += 1
-            except Exception as e:
-                import traceback
-                print(f"[ОШИБКА] Сбой при обработке {file_path}: {e}")
-                traceback.print_exc()
-
-        # 4. Удаляем из Qdrant записи для файлов, которые больше не существуют на диске
-        deleted_count = 0
-        for mid, relative_path in indexed_memories.items():
-            if mid not in active_memory_ids:
-                if dry_run:
-                    print(f"[Dry Run] Будет удален из индекса: {relative_path} (ID: {mid})")
-                    deleted_count += 1
+                meta, body, original = self.parse_markdown_file(file)
+                if meta.get("agrav_index") is False:
+                    counts["skipped"] += 1
                     continue
-                    
-                print(f"[DELETE] Удаление устаревшего индекса для: {relative_path} (ID: {mid})")
-                self.db.delete_note_chunks(mid)
-                deleted_count += 1
-
-        print(f"Синхронизация завершена. Создано: {created_count}, Обновлено: {updated_count}, Пропущено: {skipped_count}, Удалено из индекса: {deleted_count}")
-        return {
-            "created": created_count,
-            "updated": updated_count,
-            "skipped": skipped_count,
-            "deleted": deleted_count
-        }
+                mid = meta.get("memory_id")
+                if mid:
+                    mid = str(uuid.UUID(str(mid)))
+                    owners.setdefault(mid, []).append(file)
+                    active.add(mid)
+                prepared.append((file, meta, body, original, mid))
+            except Exception as exc:
+                counts["errors"] += 1
+                print(f"[READ ERROR] {file}: {exc}", file=sys.stderr)
+        collisions = {mid for mid, files in owners.items() if len(files) > 1}
+        for mid in sorted(collisions):
+            counts["errors"] += 1
+            print(f"[DUPLICATE NOTE ID] {mid}: {owners[mid]}", file=sys.stderr)
+        for file, meta, body, original, mid in prepared:
+            if mid in collisions:
+                continue
+            rel = file.relative_to(self.root_path).as_posix()
+            try:
+                is_new = mid is None
+                mid = mid or str(uuid.uuid4())
+                active.add(mid)
+                digest = self.calculate_hash(body)
+                chunks = [c for c in self.chunk_markdown(body) if c["text"].strip()]
+                for chunk in chunks:
+                    chunk["project_context"] = self.get_project_context(file)
+                expected_ids = {str(uuid.uuid5(uuid.UUID(mid), f"chunk_{i}")) for i in range(len(chunks))}
+                state = indexed.get(mid)
+                # Frontmatter alone is not evidence that the derived index exists or has the right path.
+                if (not is_new and meta.get("hash") == digest and
+                    ((not chunks and state is None) or
+                     (state and state["paths"] == {rel} and state["hashes"] == {digest} and state["ids"] == expected_ids))):
+                    counts["skipped"] += 1
+                    continue
+                if not dry_run:
+                    if not self.db.save_note_chunks(mid, rel, digest, chunks):
+                        raise RuntimeError("note index write failed")
+                    meta.update(memory_id=mid, hash=digest, last_indexed=datetime.utcnow().isoformat())
+                    self.update_file_frontmatter(file, meta, body, original)
+                counts["created" if is_new else "updated"] += 1
+            except Exception as exc:
+                counts["errors"] += 1
+                print(f"[INDEX ERROR] {rel}: {exc}", file=sys.stderr)
+        # No destructive reconciliation after read/index errors or an unexpectedly empty vault.
+        counts["cleanup_skipped"] = bool(counts["errors"] or not found)
+        if not counts["cleanup_skipped"]:
+            for mid in sorted(set(indexed) - active):
+                if dry_run or self.db.delete_note_chunks(mid):
+                    counts["deleted"] += 1
+                else:
+                    counts["errors"] += 1
+        print(f"Vault sync: {counts}")
+        return counts
 
 if __name__ == "__main__":
     db = MemoryDatabase()

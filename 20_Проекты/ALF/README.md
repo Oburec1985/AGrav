@@ -45,3 +45,21 @@ last_indexed: '2026-07-07T09:41:49.493317'
 
 ---
 *Статус: Активная разработка. Реализована система публичных откликов и Telegram-интеграция.*
+
+## Связанные материалы и происхождение
+
+### Требования, проектирование, эксплуатация и датированные материалы
+
+- [CHANGELOG_ADMIN.md](CHANGELOG_ADMIN.md)
+- [DEPLOY_GUIDE.md](DEPLOY_GUIDE.md)
+- [INSTRUCTIONS_ENV.md](INSTRUCTIONS_ENV.md)
+- [LOG.md](cach/LOG.md)
+- [plan.md](cach/plan.md)
+- [AMVERA_OPERATIONS.md](docs/AMVERA_OPERATIONS.md)
+- [Analogs.md](docs/Analogs.md)
+- [Free_Hosting_Guide.md](docs/Free_Hosting_Guide.md)
+- [Status_Report.md](docs/Status_Report.md)
+- [User_Agreement.md](docs/User_Agreement.md)
+- [README.md](front/README.md)
+- [Политика конфиденциальности персональных данных.md](%D0%AD%D0%BA%D1%81%D0%BF%D0%BB.%20%D0%B4%D0%BE%D0%BA/%D0%9F%D0%BE%D0%BB%D0%B8%D1%82%D0%B8%D0%BA%D0%B0%20%D0%BA%D0%BE%D0%BD%D1%84%D0%B8%D0%B4%D0%B5%D0%BD%D1%86%D0%B8%D0%B0%D0%BB%D1%8C%D0%BD%D0%BE%D1%81%D1%82%D0%B8%20%D0%BF%D0%B5%D1%80%D1%81%D0%BE%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D1%8B%D1%85%20%D0%B4%D0%B0%D0%BD%D0%BD%D1%8B%D1%85.md)
+- [Пользовательское соглашение.md](%D0%AD%D0%BA%D1%81%D0%BF%D0%BB.%20%D0%B4%D0%BE%D0%BA/%D0%9F%D0%BE%D0%BB%D1%8C%D0%B7%D0%BE%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D0%BA%D0%BE%D0%B5%20%D1%81%D0%BE%D0%B3%D0%BB%D0%B0%D1%88%D0%B5%D0%BD%D0%B8%D0%B5.md)

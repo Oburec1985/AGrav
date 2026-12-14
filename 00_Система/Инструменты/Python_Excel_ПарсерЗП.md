@@ -104,3 +104,10 @@ cd E:\Oburec\AGrav\00_Система\Инструменты\Python_Excel
 
 - [Технические нюансы парсинга зарплатных JPG](Python_Excel/parse_zp_image_tech.md)
 - [Заметки разработки](Python_Excel/cach/notes_parse_zp_image.md)
+
+## Связанные материалы и происхождение
+
+### Исторические планы и результаты OCR
+
+- [notes_tesseract_fix.md](Python_Excel/cach/notes_tesseract_fix.md)
+- [walkthrough.md](Python_Excel/cach/walkthrough.md)

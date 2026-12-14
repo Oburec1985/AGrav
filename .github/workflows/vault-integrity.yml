@@ -1,0 +1,94 @@
+name: Obsidian vault integrity
+on:
+  pull_request:
+    paths:
+      - '**.md'
+      - '**.pdf'
+      - '**.docx'
+      - '**.xlsx'
+      - '**.pptx'
+      - '**.canvas'
+      - '**.txt'
+      - '**.html'
+      - '**/kb_maintenance.py'
+      - '**/semantic_candidates.py'
+      - '**/MemoryDB/src/**'
+      - '**/test_install_journal_rules.py'
+      - '**/install_journal_rules.py'
+      - '**/build_current_kit.py'
+      - '**/journal_entry.py'
+      - '**/test_journal_entry.py'
+      - '.github/workflows/vault-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check navigation and audit notes (no changes)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --check-semantic-links --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
+      - name: Summarize remaining review items without note content
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from urllib.parse import unquote
+          r = json.loads((Path(os.environ['RUNNER_TEMP']) / 'agrav-vault-audit.json').read_text(encoding='utf-8'))
+          for p in r['notes_without_natural_links']:
+              print('AGRAV_REVIEW_ORPHAN', json.dumps(p, ensure_ascii=False))
+          for item in r['link_warnings']:
+              raw = unquote(item['target'])
+              # Never print absolute paths, credentials, query strings, or URI contents.
+              if re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', raw) or raw.startswith(('/', '\\')) or any(x in raw for x in ('?', '@', '\r', '\n')) or re.search(r'(?i)password|token|secret|api.?key|recovery.codes', raw):
+                  raw = '[local or sensitive target]'
+              elif len(raw) > 240:
+                  raw = '[long target]'
+              print('AGRAV_REVIEW_LINK', json.dumps([item['source'], item['kind'], item['reason'], raw], ensure_ascii=False))
+          for p in r['possible_stubs']:
+              print('AGRAV_REVIEW_STUB', json.dumps(p, ensure_ascii=False))
+          for item in r['explicit_filename_mentions']:
+              print('AGRAV_REVIEW_MENTION', json.dumps(item, ensure_ascii=False))
+          PY
+      - name: Scan semantic-review candidates (no content publication)
+        run: |
+          python '00_Система/Инструменты/Сборка_Мусора/semantic_candidates.py' --root . --report "$RUNNER_TEMP/agrav-semantic-candidates.json"
+      - name: Publish path-only semantic review report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: agrav-semantic-candidates
+          path: ${{ runner.temp }}/agrav-semantic-candidates.json
+          retention-days: 30
+  memory-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run isolated regression tests
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -m pip install PyYAML
+          python '20_Проекты/MemoryDB/src/test_vault_reconcile.py'
+          python '20_Проекты/MemoryDB/src/test_cleanup_audit.py'
+          python '00_Система/Инструменты/Рабочее_место_LLM/test_install_journal_rules.py'
+          python '00_Система/Инструменты/Рабочее_место_LLM/test_journal_entry.py'
+      - name: Build current kit and check source syntax
+        run: |
+          python '00_Система/Инструменты/Рабочее_место_LLM/build_current_kit.py' --root . --output "$RUNNER_TEMP/llm-workplace-kit-current"
+          python -m compileall -q "$RUNNER_TEMP/llm-workplace-kit-current/memorydb/src"
+      - name: Publish current kit as workflow artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: llm-workplace-kit-current
+          path: ${{ runner.temp }}/llm-workplace-kit-current.zip
+          retention-days: 30

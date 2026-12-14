@@ -769,3 +769,11 @@ last_indexed: '2026-07-07T09:42:17.134679'
 
 ![Image 1](Attachments/image_p47_1.jpeg)
 
+## История распознавания
+
+- [test_page_18_smart.md](Test/test_page_18_smart.md)
+- [test_pages_18_19_smart.md](Test/test_pages_18_19_smart.md)
+- [Modal_testing_smart.md](Test/Modal_testing_smart.md)
+- [test_page_18.md](Test/Legacy/test_page_18.md)
+
+Контрольные версии сохранены для сравнения OCR. При поиске теории использовать основной текст; формулы и параметры сверять по оригинальным страницам.

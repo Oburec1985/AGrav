@@ -97,3 +97,9 @@ When working on RecorderLnx behavior that must match the original Recorder, do n
 Prefer the project's existing build path. For new features, add a small test, demo path, or deterministic manual verification note when tests are in scope.
 
 When debugging hard failures, use temporary high-resolution logs around the suspect code and remove them after the fix is verified.
+
+## Связанные материалы и происхождение
+
+### Справочные источники API
+
+- [context7-sources.md](references/context7-sources.md)

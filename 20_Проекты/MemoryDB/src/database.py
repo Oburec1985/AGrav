@@ -306,69 +306,57 @@ class MemoryDatabase:
             print(f"Ошибка при удалении чанков для memory_id {memory_id}: {e}", file=sys.stderr)
             return False
 
-    def save_note_chunks(
-        self,
-        memory_id: str,
-        file_path: str,
-        content_hash: str,
-        chunks: List[Dict[str, Any]]
-    ) -> bool:
-        """
-        Сохраняет список чанков заметки в Qdrant.
-        Перед записью удаляет старые чанки для этой memory_id.
-        """
-        # Сначала очистим старые чанки
-        self.delete_note_chunks(memory_id)
-        
-        if not chunks:
-            return True
-            
+    def save_note_chunks(self, memory_id: str, file_path: str, content_hash: str,
+                         chunks: List[Dict[str, Any]]) -> bool:
+        """Prepare every vector before changing the old index; report any incomplete write."""
+        import sys
         points = []
-        for idx, chunk in enumerate(chunks):
-            chunk_text = chunk.get("text", "")
-            if not chunk_text.strip():
-                continue
-                
-            # Генерируем UUID на основе memory_id и индекса, чтобы ID были стабильными
-            chunk_id = str(uuid.uuid5(uuid.UUID(memory_id), f"chunk_{idx}"))
-            
-            try:
-                vector = self.embedder.get_embedding(chunk_text)
-            except Exception as e:
-                import sys
-                print(f"Ошибка получения эмбеддинга для чанка {idx} {memory_id}: {e}", file=sys.stderr)
-                continue
-            
-            payload = {
-                "memory_id": memory_id,
-                "file_path": file_path,
-                "heading": chunk.get("heading", ""),
-                "content": chunk_text,
-                "hash": content_hash,
-                "last_indexed": datetime.utcnow().isoformat(),
-                "project_context": chunk.get("project_context", "global")
-            }
-            
-            points.append(
-                PointStruct(
-                    id=chunk_id,
-                    vector=vector,
-                    payload=payload
-                )
-            )
-            
-        if points:
-            try:
-                self.client.upsert(
-                    collection_name=NOTES_COLLECTION_NAME,
-                    points=points
-                )
-                return True
-            except Exception as e:
-                import sys
-                print(f"Ошибка сохранения чанков в Qdrant для memory_id {memory_id}: {e}", file=sys.stderr)
+        try:
+            for idx, chunk in enumerate(chunks):
+                text = chunk.get("text", "")
+                if not text.strip():
+                    continue
+                point_id = str(uuid.uuid5(uuid.UUID(memory_id), f"chunk_{idx}"))
+                points.append(PointStruct(
+                    id=point_id, vector=self.embedder.get_embedding(text),
+                    payload={"memory_id": memory_id, "file_path": file_path,
+                             "heading": chunk.get("heading", ""), "content": text,
+                             "hash": content_hash, "last_indexed": datetime.utcnow().isoformat(),
+                             "project_context": chunk.get("project_context", "global")}))
+            # Upsert new/stable IDs first. Only afterwards delete surplus old chunks.
+            if points:
+                self.client.upsert(collection_name=NOTES_COLLECTION_NAME, points=points, wait=True)
+                old_ids = self.get_note_index_state(memory_id).get(memory_id, {}).get("ids", set())
+                surplus = sorted(old_ids - {str(p.id) for p in points})
+                if surplus:
+                    self.client.delete(collection_name=NOTES_COLLECTION_NAME, points_selector=surplus, wait=True)
+            elif not self.delete_note_chunks(memory_id):
                 return False
-        return True
+            return True
+        except Exception as exc:
+            print(f"Note index write failed for {memory_id}: {exc}", file=sys.stderr)
+            return False
+
+    def get_note_index_state(self, memory_id=None):
+        """Actual chunk identities, paths and hashes. A failed scroll is not an empty index."""
+        result = {}
+        offset = None
+        query_filter = Filter(must=[FieldCondition(key="memory_id", match=MatchValue(value=memory_id))]) if memory_id else None
+        while True:
+            points, offset = self.client.scroll(
+                collection_name=NOTES_COLLECTION_NAME, scroll_filter=query_filter,
+                limit=1000, with_payload=["memory_id", "file_path", "hash"],
+                with_vectors=False, offset=offset)
+            for point in points:
+                payload = point.payload or {}
+                mid = payload.get("memory_id")
+                if mid:
+                    state = result.setdefault(mid, {"paths": set(), "hashes": set(), "ids": set()})
+                    state["paths"].add(payload.get("file_path"))
+                    state["hashes"].add(payload.get("hash"))
+                    state["ids"].add(str(point.id))
+            if offset is None:
+                return result
 
     def search_notes(
         self,

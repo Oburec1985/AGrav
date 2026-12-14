@@ -5,16 +5,16 @@ Integration of Telegram bot into FastAPI lifecycle and preparation for Amvera Cl
 
 ## 🛠 Key Changes & Architecture
 - **Unified Backend**: Telegram bot (aiogram) now runs as an `asyncio.create_task` during FastAPI `on_startup`.
-  - [main.py](file:///c:/Oburec/Antigravity/Projects/ALF/backend/app/main.py)
+  - `main.py` (исторический путь вне отслеживаемых исходников)
 - **Database Conflict Resolution**:
   - Local Docker Postgres moved to port **5433** to avoid conflict with Windows native Postgres (port 5432).
-  - [docker-compose.yml](file:///c:/Oburec/Antigravity/Projects/ALF/docker-compose.yml)
+  - [docker-compose.yml](../docker-compose.yml)
 - **Local Automation**:
   - `run_alf.bat` updated to handle venv, dependencies, port 5433, and concurrent launch of Backend/Bot and Frontend.
-  - [run_alf.bat](file:///c:/Oburec/Antigravity/Projects/ALF/run_alf.bat)
+  - `run_alf.bat` (исторический путь вне отслеживаемых исходников)
 - **Amvera Config**:
   - Added persistent volume for `static/uploads` to preserve user images.
-  - [amvera.yml](file:///c:/Oburec/Antigravity/Projects/ALF/backend/amvera.yml)
+  - `amvera.yml` (исторический путь вне отслеживаемых исходников)
 
 ## 🔧 Troubleshooting Tips (Local)
 - **Auth Error**: If password fails after `.env` change, run:

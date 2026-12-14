@@ -1,111 +1,53 @@
-import os
-import sys
-import glob
+"""Read-only MemoryDB audit. Missing sources or similarity never authorize deletion."""
+import argparse
+import collections
 import json
+import os
 from pathlib import Path
+import re
+from urllib.parse import urlsplit
 
-# Добавляем корневую директорию проекта в пути поиска, чтобы импортировать src
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+def normalized(text):
+    return " ".join(str(text).casefold().split())
 
-from src.config import BASE_DIR, RECORDS_DIR, COLLECTION_NAME
-from src.database import MemoryDatabase
-
-import math
-
-def cosine_similarity(v1, v2):
-    dot = sum(x * y for x, y in zip(v1, v2))
-    norm1 = math.sqrt(sum(x * x for x in v1))
-    norm2 = math.sqrt(sum(x * x for x in v2))
-    if norm1 == 0 or norm2 == 0:
-        return 0.0
-    return dot / (norm1 * norm2)
+def audit_records(records, root):
+    errors, warnings = [], []
+    groups = collections.defaultdict(list)
+    for path in sorted(records.glob("*.json")):
+        try:
+            item = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(item, dict) or not item.get("id") or not item.get("fact"):
+                raise ValueError("invalid fact")
+            ident = str(item["id"])
+            if path.stem != ident:
+                errors.append({"file": path.name, "reason": "ID differs from filename"})
+            groups[(normalized(item.get("project_context") or "global"), normalized(item["fact"]))].append(ident)
+            source = item.get("source_file")
+            if not source:
+                warnings.append({"id": ident, "reason": "no source specified"})
+            elif re.match(r"^[A-Za-z]:[\\/]", source) and os.name != "nt":
+                warnings.append({"id": ident, "reason": "other computer / Windows path"})
+            elif urlsplit(source).scheme and not re.match(r"^[A-Za-z]:[\\/]", source):
+                warnings.append({"id": ident, "reason": "external source, not checked"})
+            elif not (root / source).exists():
+                warnings.append({"id": ident, "reason": "source not found in current workspace"})
+        except (OSError, ValueError, TypeError) as exc:
+            errors.append({"file": path.name, "reason": type(exc).__name__})
+    return {"read": len(list(records.glob("*.json"))), "errors": errors,
+            "source_warnings": warnings, "exact_duplicate_candidates": [ids for ids in groups.values() if len(ids) > 1]}
 
 def main():
-    print("=== Запуск автоочистки и верификации MemoryDB ===")
-    
-    # 1. Инициализация базы данных
-    db = MemoryDatabase()
-    client = db.client
-    
-    workspace_root = BASE_DIR.parent.parent
-    print(f"Корневая папка Workspace: {workspace_root}")
-    
-    # 2. Проверка битых ссылок на файлы
-    print("\n1. Проверка ссылок на файлы...")
-    json_files = glob.glob(str(RECORDS_DIR / "*.json"))
-    deleted_count = 0
-    
-    for file_path in json_files:
-        try:
-            with open(file_path, "r", encoding="utf-8") as f:
-                data = json.load(f)
-            
-            source_file = data.get("source_file")
-            if source_file:
-                # Проверяем существование файла относительно корня workspace
-                full_path = workspace_root / source_file
-                if not full_path.exists():
-                    print(f"[!] Файл источника не найден: {source_file}")
-                    print(f"    Удаляем устаревший факт: {data.get('fact')[:60]}...")
-                    # Удаляем JSON-файл
-                    os.remove(file_path)
-                    # Удаляем из Qdrant
-                    db.delete_fact(data["id"])
-                    deleted_count += 1
-        except Exception as e:
-            print(f"[Ошибка] Не удалось обработать файл {file_path}: {e}")
-            
-    print(f"Удалено неактуальных записей: {deleted_count}")
-
-    # 3. Поиск семантических дубликатов в базе
-    print("\n2. Поиск семантических дубликатов...")
-    try:
-        points, _ = client.scroll(
-            collection_name=COLLECTION_NAME,
-            limit=10000,
-            with_payload=True,
-            with_vectors=True
-        )
-    except Exception as e:
-        print(f"[Ошибка] Не удалось прочитать векторы из Qdrant: {e}")
-        return
-
-    # Находим дубликаты
-    duplicates = []
-    checked_pairs = set()
-    
-    for i in range(len(points)):
-        for j in range(i + 1, len(points)):
-            p1 = points[i]
-            p2 = points[j]
-            
-            # Проверяем, что оба вектора доступны
-            if p1.vector is None or p2.vector is None:
-                continue
-                
-            sim = cosine_similarity(p1.vector, p2.vector)
-            
-            if sim > 0.95:  # Порог схожести 95% для косинусного сходства
-                pair = tuple(sorted([p1.id, p2.id]))
-                if pair not in checked_pairs:
-                    checked_pairs.add(pair)
-                    duplicates.append((p1, p2, sim))
-
-    if duplicates:
-        print(f"Найдены потенциальные дубликаты ({len(duplicates)}):")
-        for p1, p2, sim in duplicates:
-            print(f"\n[!] Сходство: {sim:.4f}")
-            print(f"  Запись 1 ({p1.id}):")
-            print(f"    ФАКТ: {p1.payload.get('fact')}")
-            print(f"    ПРОЕКТ: {p1.payload.get('project_context')}")
-            print(f"  Запись 2 ({p2.id}):")
-            print(f"    ФАКТ: {p2.payload.get('fact')}")
-            print(f"    ПРОЕКТ: {p2.payload.get('project_context')}")
-            print("  -> Рекомендуется удалить один из файлов вручную или объединить их.")
-    else:
-        print("Дубликатов не обнаружено.")
-
-    print("\n=== Очистка завершена успешно ===")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", type=Path, default=Path(os.getenv("MEMORY_DATA_DIR") or Path(__file__).resolve().parents[1] / "data"))
+    parser.add_argument("--vault", type=Path, default=Path(os.getenv("AGRAV_ROOT") or Path(__file__).resolve().parents[3]))
+    args = parser.parse_args()
+    records = args.data_dir / "records"
+    if not records.is_dir():
+        parser.error("records directory does not exist")
+    report = audit_records(records, args.vault.resolve())
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    print("Read-only audit: no facts or vectors changed. Review candidates in the original records.")
+    return int(bool(report["errors"]))
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
