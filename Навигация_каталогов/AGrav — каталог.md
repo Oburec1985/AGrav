@@ -20,6 +20,9 @@
 
 ## Заметки
 
+- [AGENTS.md](../AGENTS.md)
+- [CLAUDE.md](../CLAUDE.md)
+- [GEMINI.md](../GEMINI.md)
 - [README_AI.md](../README_AI.md)
 
 ## Правила и обслуживание
