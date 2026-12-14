@@ -32,7 +32,7 @@ v2 и v3 сохранены как предыдущие версии. Устан
 
 ## Перенос на другой ПК
 
-Готовый архив лежит рядом с презентацией в `output/llm-workplace-kit.zip`. После распаковки запустить `scripts/install.ps1`, затем `scripts/verify.ps1 -FullLaunch`. В комплект входят `Пошаговая_установка.md` и `Промт_установка.md` для адаптации к другому LLM-харнессу. Личные данные MemoryDB и Obsidian vault в архив не входят.
+Актуальный архив `llm-workplace-kit-current.zip` формируется [сборщиком](../../00_Система/Инструменты/Рабочее_место_LLM/build_current_kit.py) и доступен в [артефактах CI](https://github.com/Oburec1985/AGrav/actions/workflows/vault-integrity.yml). Старый `output/llm-workplace-kit.zip` — только исторический локальный снимок. После распаковки актуального комплекта запустить `scripts/install.ps1`, затем `scripts/verify.ps1 -FullLaunch`. В комплект входят `Пошаговая_установка.md` и `Промт_установка.md` для адаптации к другому LLM-харнессу. Личные данные MemoryDB и Obsidian vault в архив не входят.
 
 ## Основной принцип
 

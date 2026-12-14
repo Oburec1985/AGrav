@@ -39,6 +39,12 @@ class InstallerTests(unittest.TestCase):
         for name in ['AGENTS.md', '../outside.md', '/tmp/outside.md']:
             with self.assertRaises(ValueError):
                 plan(self.root, SOURCE, [name])
+    def test_cursor_nonmandatory_rule_refused(self):
+        p = self.root / FILES['cursor']
+        p.parent.mkdir(parents=True)
+        p.write_text('---\nalwaysApply: false\n---\n', encoding='utf-8')
+        with self.assertRaises(ValueError):
+            plan(self.root, SOURCE, [FILES['cursor']])
     def test_custom_rule(self):
         changes = plan(self.root, SOURCE, ['custom/rules.md'])
         self.apply(changes)

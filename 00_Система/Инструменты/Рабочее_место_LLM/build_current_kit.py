@@ -70,7 +70,7 @@ def build(root, dest):
     for name in ('README.md', 'architecture.md', 'llm_memory_instructions.md'):
         put('memorydb/docs/' + name, portable(strip_memory_metadata(read(root, MEMORY + '/docs/' + name))))
     # Cross-harness installer can be used after installation or on the target project.
-    for name in ('install_journal_rules.py','test_install_journal_rules.py'):
+    for name in ('install_journal_rules.py','test_install_journal_rules.py','journal_entry.py','test_journal_entry.py'):
         put('scripts/' + name, read(root, WORK + '/' + name))
     put('templates/AGENTS.md', '# Project agent rules\n\nRead the current project-iteration-log contract before each project task and record the normalized request, actual result, date, verification and status in one project journal before replying. This is mandatory even without MCP. Use scripts/install_journal_rules.py to install the canonical contract in the selected project rules.\n')
     install = payload['scripts/install.ps1'].decode()
@@ -85,7 +85,7 @@ def build(root, dest):
     smoke = smoke.replace('notes.mkdir(parents=True)', 'notes.mkdir(parents=True)\n        (vault / "README_AI.md").write_text("# AGrav smoke vault\\n", "utf-8")')
     smoke = smoke.replace('AGRAV_ROOT=str(vault), PYTHONIOENCODING="utf-8")', 'AGRAV_ROOT=str(vault), MEMORY_DB_PATH=str(Path(scratch) / "data" / "memory_store.db"), PYTHONIOENCODING="utf-8")')
     put('scripts/smoke_mcp.py', smoke)
-    put('README.md', '# Current LLM workplace kit\n\nGenerated from current canonical skills and MemoryDB source. Historical October kit is not updated in place. Windows installer and MCP verification are included. First run the isolated smoke test; then check the actual harness with a disposable project and the mandatory journal contract. See Пошаговая_установка.md and Промт_установка.md. Use scripts/install_journal_rules.py --vault <installed-vault> --project <project> --harness all --apply to connect project rules. No personal data or production memory included.\n')
+    put('README.md', '# Current LLM workplace kit\n\nGenerated from current canonical skills and MemoryDB source. Historical October kit is not updated in place. Windows installer and MCP verification are included. First run the isolated smoke test; then check the actual harness with a disposable project and the mandatory journal contract. See Пошаговая_установка.md and Промт_установка.md. Use scripts/install_journal_rules.py --vault <installed-vault> --project <project> --harness all --apply to connect project rules. The optional scripts/journal_entry.py writes one explicit normalized entry and supports idempotent retry/readback. No personal data or production memory included.\n')
     manifest.update(schemaVersion=2, skillCount=len(names), sourceCommit=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip(),
                     journalContract=SOURCE, files={name:hashlib.sha256(data).hexdigest() for name,data in sorted(payload.items())})
     put('manifest.json', json.dumps(manifest, ensure_ascii=False, indent=2)+'\n')

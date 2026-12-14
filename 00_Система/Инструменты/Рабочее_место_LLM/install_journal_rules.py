@@ -76,8 +76,62 @@ def plan(root, source, names, journal=None, vault_url='https://github.com/Oburec
         original = (raw or b'').decode('utf-8-sig')
         newline = '\r\n' if '\r\n' in original else '\n'
         original = original.replace('\r\n', '\n')
-        if not original and name == FILES['cursor']:
-            original = '---\ndescription: AGrav project iteration journal\nalwaysApply: true\n---\n'
+        if name == FILES['cursor']:
+            if not original:
+                original = '---\ndescription: AGrav project iteration journal\nalwaysApply: true\n---\n'
+            elif not re.search(r'(?m)^alwaysApply:\s*true\s*
+        block = (BEGIN + '\nОбязательно для каждой проектной итерации в любом харнессе: '
+                 f'прочитать {COPY} до работы; перед финальным ответом сохранить датированную запись '
+                 'в единственном журнале проекта: нормализованный запрос с контекстом, сделано, '
+                 'проверка, статус. Недоступность AGrav/MCP не отменяет журнал.\n')
+        if journal:
+            block += f'Существующий канонический журнал проекта: {journal}. Не создавать второй.\n'
+        block += END
+        result[f] = (raw, bom + patch(original, block).replace('\n', newline).encode('utf-8'))
+    return {f: (old, new) for f, (old, new) in result.items() if old != new}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('--project', required=True, type=Path)
+    ap.add_argument('--vault', type=Path, default=Path(__file__).resolve().parents[3])
+    ap.add_argument('--harness', choices=[*FILES, 'all'], action='append')
+    ap.add_argument('--instruction-file', action='append', default=[])
+    ap.add_argument('--journal', help='Existing canonical journal path relative to project')
+    ap.add_argument('--vault-url', default='https://github.com/Oburec1985/AGrav/blob/main')
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument('--apply', action='store_true')
+    mode.add_argument('--check', action='store_true')
+    args = ap.parse_args()
+    root, vault = args.project.resolve(), args.vault.resolve()
+    if root == vault:
+        ap.error('AGrav already uses its canonical root rules; select an external project')
+    choices = args.harness or ([] if args.instruction_file else ['agents'])
+    names = list(FILES.values()) if 'all' in choices else [FILES[h] for h in choices]
+    names += args.instruction_file
+    try:
+        source = (vault / SOURCE).read_text(encoding='utf-8-sig')
+        changes = plan(root, source, names, args.journal, args.vault_url)
+        for path, (old, new) in changes.items():
+            print(('UPDATE ' if old is not None else 'CREATE ') + path.relative_to(root).as_posix())
+        if args.apply:
+            # Refuse concurrent changes before any writes.
+            for path, (old, _) in changes.items():
+                if (path.read_bytes() if path.exists() else None) != old:
+                    raise ValueError(f'Concurrent modification: {path}')
+            for path, (_, new) in changes.items():
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(new)
+        print(f'{len(changes)} planned changes; mode=' + ('apply' if args.apply else 'check' if args.check else 'dry-run'))
+        return int(args.check and bool(changes))
+    except (OSError, ValueError) as e:
+        ap.error(str(e))
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
+, original.split('---', 2)[1] if original.startswith('---') and original.count('---') >= 2 else ''):
+                raise ValueError('Existing Cursor rule must be alwaysApply: true; inspect it before updating')
         block = (BEGIN + '\nОбязательно для каждой проектной итерации в любом харнессе: '
                  f'прочитать {COPY} до работы; перед финальным ответом сохранить датированную запись '
                  'в единственном журнале проекта: нормализованный запрос с контекстом, сделано, '

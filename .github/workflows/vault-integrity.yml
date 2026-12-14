@@ -14,6 +14,10 @@ on:
       - '**/semantic_candidates.py'
       - '**/MemoryDB/src/**'
       - '**/test_install_journal_rules.py'
+      - '**/install_journal_rules.py'
+      - '**/build_current_kit.py'
+      - '**/journal_entry.py'
+      - '**/test_journal_entry.py'
       - '.github/workflows/vault-integrity.yml'
   workflow_dispatch:
 permissions:
@@ -48,6 +52,8 @@ jobs:
               elif len(raw) > 240:
                   raw = '[long target]'
               print('AGRAV_REVIEW_LINK', json.dumps([item['source'], item['kind'], item['reason'], raw], ensure_ascii=False))
+          for p in r['possible_stubs']:
+              print('AGRAV_REVIEW_STUB', json.dumps(p, ensure_ascii=False))
           for item in r['explicit_filename_mentions']:
               print('AGRAV_REVIEW_MENTION', json.dumps(item, ensure_ascii=False))
           PY
@@ -75,6 +81,7 @@ jobs:
           python '20_Проекты/MemoryDB/src/test_vault_reconcile.py'
           python '20_Проекты/MemoryDB/src/test_cleanup_audit.py'
           python '00_Система/Инструменты/Рабочее_место_LLM/test_install_journal_rules.py'
+          python '00_Система/Инструменты/Рабочее_место_LLM/test_journal_entry.py'
       - name: Build current kit and check source syntax
         run: |
           python '00_Система/Инструменты/Рабочее_место_LLM/build_current_kit.py' --root . --output "$RUNNER_TEMP/llm-workplace-kit-current"
