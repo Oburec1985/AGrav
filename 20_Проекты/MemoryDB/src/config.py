@@ -5,10 +5,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Каталог для данных (БД)
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.getenv("MEMORY_DATA_DIR") or str(BASE_DIR / "data"))
 DATA_DIR.mkdir(parents=True, exist_ok=True)
 
-# Каталог для хранения отдельных текстовых файлов фактов (для отслеживания в Git)
+# Локальный канонический каталог фактов; не публиковать в открытом Git
 RECORDS_DIR = DATA_DIR / "records"
 RECORDS_DIR.mkdir(parents=True, exist_ok=True)
 

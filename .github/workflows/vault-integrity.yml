@@ -30,3 +30,28 @@ jobs:
           PYTHONUTF8: '1'
         run: |
           python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
+  memory-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run isolated regression tests
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python -m pip install PyYAML
+          python '20_Проекты/MemoryDB/src/test_vault_reconcile.py'
+          python '20_Проекты/MemoryDB/src/test_cleanup_audit.py'
+          python '00_Система/Инструменты/Рабочее_место_LLM/test_install_journal_rules.py'
+      - name: Build current kit and check source syntax
+        run: |
+          python '00_Система/Инструменты/Рабочее_место_LLM/build_current_kit.py' --root . --output "$RUNNER_TEMP/llm-workplace-kit-current"
+          python -m compileall -q "$RUNNER_TEMP/llm-workplace-kit-current/memorydb/src"
+      - name: Publish current kit as workflow artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: llm-workplace-kit-current
+          path: ${{ runner.temp }}/llm-workplace-kit-current.zip
+          retention-days: 30
