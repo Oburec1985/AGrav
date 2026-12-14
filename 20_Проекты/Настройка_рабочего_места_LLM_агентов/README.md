@@ -45,3 +45,45 @@ v2 и v3 сохранены как предыдущие версии. Устан
 ## Актуальный выпуск комплекта
 
 Исторические архивы 13.10.2026 не перезаписываются. [Сборщик актуального комплекта](../../00_Система/Инструменты/Рабочее_место_LLM/build_current_kit.py) получает канонические skills и код MemoryDB текущей ревизии, включает универсальный установщик журналирования и создаёт отдельный ZIP с контрольными суммами. Инструкция и ограничения проверки: [рабочее место LLM](../../00_Система/Инструменты/Рабочее_место_LLM.md#выпуск-актуального-комплекта).
+
+## Связанные материалы и происхождение
+
+### Датированные результаты проверок рабочего места
+
+- [context-audit-2026-12-14.md](cach/context-audit-2026-12-14.md)
+- [context-audit-git-current-2026-12-14.md](cach/context-audit-git-current-2026-12-14.md)
+- [context-audit-git-update-2026-12-14.md](cach/context-audit-git-update-2026-12-14.md)
+- [context-audit-publish-2026-12-14.md](cach/context-audit-publish-2026-12-14.md)
+- [context-audit-rebuild14-2026-12-14.md](cach/context-audit-rebuild14-2026-12-14.md)
+- [context-audit-v4-2026-12-14.md](cach/context-audit-v4-2026-12-14.md)
+
+### Исторические поставочные копии
+
+Это документы исторической поставки, не действующие правила и не новый источник знания. Не индексировать их в MemoryDB. Текущие оригиналы указаны отдельно.
+
+- [Проверка_полного_запуска.md](output/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0_%D0%BF%D0%BE%D0%BB%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0.md) — [handoff](handoff/%D0%9F%D1%80%D0%BE%D0%B2%D0%B5%D1%80%D0%BA%D0%B0_%D0%BF%D0%BE%D0%BB%D0%BD%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA%D0%B0.md)
+- [С_чего_начать.md](%D0%9F%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D1%8F/%D0%9F%D0%BE%D1%88%D0%B0%D0%B3%D0%BE%D0%B2%D0%B0%D1%8F_%D1%83%D1%81%D1%82%D0%B0%D0%BD%D0%BE%D0%B2%D0%BA%D0%B0.md) — [handoff](handoff/%D0%A1_%D1%87%D0%B5%D0%B3%D0%BE_%D0%BD%D0%B0%D1%87%D0%B0%D1%82%D1%8C.md)
+- [memorydb/docs/architecture.md](../MemoryDB/docs/architecture.md) — [distribution](distribution/llm-workplace-kit/memorydb/docs/architecture.md) · [handoff](handoff/llm-workplace-kit/memorydb/docs/architecture.md)
+- [memorydb/docs/llm_memory_instructions.md](../MemoryDB/docs/llm_memory_instructions.md) — [distribution](distribution/llm-workplace-kit/memorydb/docs/llm_memory_instructions.md) · [handoff](handoff/llm-workplace-kit/memorydb/docs/llm_memory_instructions.md)
+- [memorydb/docs/README.md](../MemoryDB/docs/README.md) — [distribution](distribution/llm-workplace-kit/memorydb/docs/README.md) · [handoff](handoff/llm-workplace-kit/memorydb/docs/README.md)
+- [skills/agrav-knowledge-base/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/agrav-knowledge-base/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/agrav-knowledge-base/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/agrav-knowledge-base/SKILL.md)
+- [skills/autonomous-device-debug/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/autonomous-device-debug/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/autonomous-device-debug/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/autonomous-device-debug/SKILL.md)
+- [skills/centralized-deployment-config/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/centralized-deployment-config/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/centralized-deployment-config/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/centralized-deployment-config/SKILL.md)
+- [skills/channel-picker-search/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/channel-picker-search/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/channel-picker-search/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/channel-picker-search/SKILL.md)
+- [skills/clear-code/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/clear-code/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/clear-code/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/clear-code/SKILL.md)
+- [skills/device-lifecycle-programming/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/device-lifecycle-programming/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/device-lifecycle-programming/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/device-lifecycle-programming/SKILL.md)
+- [skills/dreamteam/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/dreamteam/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/dreamteam/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/dreamteam/SKILL.md)
+- [skills/extensible-program-architecture/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/extensible-program-architecture/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/extensible-program-architecture/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/extensible-program-architecture/SKILL.md)
+- [skills/global-work-index/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/global-work-index/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/global-work-index/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/global-work-index/SKILL.md)
+- [skills/lazarus-integrations/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/lazarus-integrations/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/lazarus-integrations/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/lazarus-integrations/SKILL.md)
+- [skills/lazarus-lcl-ui/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/lazarus-lcl-ui/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/lazarus-lcl-ui/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/lazarus-lcl-ui/SKILL.md)
+- [skills/lazarus-native-apps/references/context7-sources.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/lazarus-native-apps/references/context7-sources.md) — [distribution](distribution/llm-workplace-kit/skills/lazarus-native-apps/references/context7-sources.md) · [handoff](handoff/llm-workplace-kit/skills/lazarus-native-apps/references/context7-sources.md)
+- [skills/lazarus-native-apps/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/lazarus-native-apps/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/lazarus-native-apps/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/lazarus-native-apps/SKILL.md)
+- [skills/multi-agent-skill-guard/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/multi-agent-skill-guard/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/multi-agent-skill-guard/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/multi-agent-skill-guard/SKILL.md)
+- [skills/pogonyala/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/pogonyala/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/pogonyala/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/pogonyala/SKILL.md)
+- [skills/project-iteration-log/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/project-iteration-log/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/project-iteration-log/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/project-iteration-log/SKILL.md)
+- [skills/recorder-unit-pipeline/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/recorder-unit-pipeline/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/recorder-unit-pipeline/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/recorder-unit-pipeline/SKILL.md)
+- [skills/recorderlnx/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/recorderlnx/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/recorderlnx/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/recorderlnx/SKILL.md)
+- [skills/rlm-search/references/reference.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/rlm-search/references/reference.md) — [distribution](distribution/llm-workplace-kit/skills/rlm-search/references/reference.md) · [handoff](handoff/llm-workplace-kit/skills/rlm-search/references/reference.md)
+- [skills/software-user-manuals/SKILL.md](../../00_%D0%A1%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B0/skills/software-user-manuals/SKILL.md) — [distribution](distribution/llm-workplace-kit/skills/software-user-manuals/SKILL.md) · [handoff](handoff/llm-workplace-kit/skills/software-user-manuals/SKILL.md)
+- [templates/AGENTS.md](../../AGENTS.md) — [distribution](distribution/llm-workplace-kit/templates/AGENTS.md) · [handoff](handoff/llm-workplace-kit/templates/AGENTS.md)
