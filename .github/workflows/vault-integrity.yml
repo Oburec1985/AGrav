@@ -11,6 +11,7 @@ on:
       - '**.txt'
       - '**.html'
       - '**/kb_maintenance.py'
+      - '**/semantic_candidates.py'
       - '**/MemoryDB/src/**'
       - '**/test_install_journal_rules.py'
       - '.github/workflows/vault-integrity.yml'
@@ -30,6 +31,15 @@ jobs:
           PYTHONUTF8: '1'
         run: |
           python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
+      - name: Scan semantic-review candidates (no content publication)
+        run: |
+          python '00_Система/Инструменты/Сборка_Мусора/semantic_candidates.py' --root . --report "$RUNNER_TEMP/agrav-semantic-candidates.json"
+      - name: Publish path-only semantic review report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: agrav-semantic-candidates
+          path: ${{ runner.temp }}/agrav-semantic-candidates.json
+          retention-days: 30
   memory-contract:
     runs-on: ubuntu-latest
     timeout-minutes: 10

@@ -46,3 +46,7 @@ Track these lists while investigating:
 3. Capture RecorderLnx traffic for the same action.
 4. Compare the sequences before changing protocol code.
 5. Save notes and captures together so future sessions can reproduce the comparison.
+
+## Source and scope
+
+The active procedure is [SKILL.md](../SKILL.md). The [historical Python example](../reference.md) illustrates the interface only; it is not an implemented security sandbox. Record project results under [project-iteration-log](../../project-iteration-log/SKILL.md).
