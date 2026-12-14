@@ -19,7 +19,7 @@ NaiveProxy — это эшелон глубокой маскировки тра�
 
 ---
 ## Полезные ссылки
-- [[10_Теория_и_Методы/DPI_и_Методы_Обхода|Теория обфускации]]
+- [[15_Дом/Сети_и_Связь/10_Теория_и_Методы/DPI_и_Методы_Обхода|Теория обфускации]]
 - [NaiveProxy GitHub](https://github.com/klzgrad/naiveproxy)
 - [Текстовый гайд swrneko](https://swrneko.com/posts/naiveproxy-guide/)
 
