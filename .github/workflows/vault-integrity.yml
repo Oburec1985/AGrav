@@ -31,6 +31,26 @@ jobs:
           PYTHONUTF8: '1'
         run: |
           python -u '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
+      - name: Summarize remaining review items without note content
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          from urllib.parse import unquote
+          r = json.loads((Path(os.environ['RUNNER_TEMP']) / 'agrav-vault-audit.json').read_text(encoding='utf-8'))
+          for p in r['notes_without_natural_links']:
+              print('AGRAV_REVIEW_ORPHAN', json.dumps(p, ensure_ascii=False))
+          for item in r['link_warnings']:
+              raw = unquote(item['target'])
+              # Never print absolute paths, credentials, query strings, or URI contents.
+              if re.match(r'^[A-Za-z][A-Za-z0-9+.-]*:', raw) or raw.startswith(('/', '\\')) or any(x in raw for x in ('?', '@', '\r', '\n')) or re.search(r'(?i)password|token|secret|api.?key|recovery.codes', raw):
+                  raw = '[local or sensitive target]'
+              elif len(raw) > 240:
+                  raw = '[long target]'
+              print('AGRAV_REVIEW_LINK', json.dumps([item['source'], item['kind'], item['reason'], raw], ensure_ascii=False))
+          for item in r['explicit_filename_mentions']:
+              print('AGRAV_REVIEW_MENTION', json.dumps(item, ensure_ascii=False))
+          PY
       - name: Scan semantic-review candidates (no content publication)
         run: |
           python '00_Система/Инструменты/Сборка_Мусора/semantic_candidates.py' --root . --report "$RUNNER_TEMP/agrav-semantic-candidates.json"
