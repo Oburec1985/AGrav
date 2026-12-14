@@ -11,13 +11,17 @@ last_indexed: '2026-10-13T13:03:05.713894'
 ---
 # MemoryDB
 
-Use the stdio MCP server `local_memory_db` as the preferred interface. Search the active tool list before attempting a CLI fallback, and do not start a second server when its tools are already present.
+Use the stdio MCP server `local_memory_db` as the preferred interface in any compatible harness. The file-based project journal is mandatory even when this MCP server is unavailable; see [project-iteration-log](../project-iteration-log/SKILL.md). Search the active tool list before attempting a CLI fallback, and do not start a second server when its tools are already present.
+
+## Separate storage and IDs
+
+`agent_memories` contains durable facts and concise iteration records from local JSON files; `vault_notes` is a derived index of Markdown notes; `source_code` is a separate derived read-only source index. A fact UUID returned by `save_memory_fact` is **not** a note's `memory_id`. Never write a fact UUID into note frontmatter or delete a fact merely because a note was removed. Use `sync_vault_notes` for indexing and explicit source-file references on facts. Old YAML alone does not establish current index state. The journal and primary source documents remain readable without MemoryDB.
 
 ## Tool selection
 
 - Use `search_memory_facts` for durable decisions, rules, and previously confirmed project facts.
 - Use `list_memory_facts` to inspect recent records.
-- Use `save_memory_fact` only for concise, durable, verified knowledge. Include useful tags and `project_context`; include `source_file` when evidence comes from a file.
+- Use `save_memory_fact` for concise, verified durable knowledge and one factual status record per user iteration under [project-iteration-log](../project-iteration-log/SKILL.md). Include stable project tags, `project_context` and the real `source_file`. Check the existing iteration record before retrying to avoid duplicate facts.
 - Use `delete_memory_fact` only when the user explicitly requests deletion and the UUID has been verified.
 - Use `search_vault_notes` for semantic navigation across AGrav. Open the returned note and verify the relevant text before treating it as evidence.
 - Use `sync_vault_notes` when the user requests synchronization or stale indexing is established. Prefer `dry_run: true` before a mutating synchronization.
