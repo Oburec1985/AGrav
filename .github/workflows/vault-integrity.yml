@@ -1,0 +1,30 @@
+name: Obsidian vault integrity
+on:
+  pull_request:
+    paths:
+      - '**.md'
+      - '**.pdf'
+      - '**.docx'
+      - '**.xlsx'
+      - '**.pptx'
+      - '**.canvas'
+      - '**.txt'
+      - '**.html'
+      - '**/kb_maintenance.py'
+      - '.github/workflows/vault-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check navigation and audit notes (no changes)
+        env:
+          PYTHONUTF8: '1'
+        run: |
+          python '00_Система/Инструменты/Сборка_Мусора/kb_maintenance.py' --check-navigation --report "$RUNNER_TEMP/agrav-vault-audit.json" --print-duplicate-candidates
