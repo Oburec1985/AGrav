@@ -42,3 +42,6 @@ __pycache__/
 /20_Проекты/ТКП/
 /temp/Amnezia_warp.conf
 /temp/CloudeCodeAnything/
+
+# Локальный отчёт ревизии заметок (может содержать приватные пути)
+/scratch/agrav-vault-audit.json
